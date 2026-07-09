@@ -698,6 +698,10 @@
     *{animation:none !important; transition:none !important;}
   }
 </style>
+<!-- Firebase (real backend — works from any device/browser, no Claude dependency) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
 
@@ -792,6 +796,10 @@
       </div>
     </div>
     <div class="topbar-right">
+      <div class="sync-badge" id="syncBadge" title="Sync status" style="display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:10.5px; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2);">
+        <span id="syncDot" style="width:7px;height:7px;border-radius:50%;background:#8a8a8a;display:inline-block;"></span>
+        <span id="syncLabel">checking…</span>
+      </div>
       <div class="who">
         <div class="name" id="whoName">—</div>
         <div class="role" id="whoRole">student</div>
@@ -867,7 +875,7 @@
       </div>
       <div class="chat-shell">
         <div class="chat-messages" id="chatMessages"></div>
-        <div class="chat-input-row" id="chatInputRow" style="display:none">
+        <div class="chat-input-row" id="chatInputRow">
           <input class="field" id="chatInput" type="text" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter') sendChat()">
           <button class="primary-btn" onclick="sendChat()">Send</button>
         </div>
@@ -928,59 +936,42 @@
 </div>
 
 <div class="toast" id="toast"></div>
-
 <script>
-/* ============ CONSTANTS ============ */
+/* =========================================================================
+   11 TECHPRO 2 ANNOUNCEMENTS — Firebase backend
+   Real, cross-device, real-time. No Claude-specific storage involved.
+
+   >>> BEFORE THIS WORKS, PASTE YOUR FIREBASE CONFIG BELOW. <<<
+   See SETUP.md (in the same download) for step-by-step instructions:
+     1. Create a free project at https://console.firebase.google.com
+     2. Build > Authentication > Sign-in method > enable "Email/Password"
+     3. Build > Firestore Database > Create database
+     4. Project settings > General > Your apps > Web app > copy the config
+     5. Paste it into firebaseConfig below
+     6. Firestore Database > Rules > paste the rules from SETUP.md > Publish
+   ========================================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyCZy8qJLSCqFEXH8zfBTKQr9W0s2GU6ykk",
+  authDomain: "prnhs-techpro-2.firebaseapp.com",
+  projectId: "prnhs-techpro-2",
+  storageBucket: "prnhs-techpro-2.firebasestorage.app",
+  messagingSenderId: "455500657282",
+  appId: "1:455500657282:web:b58266119ac23ea6563a9b"
+};
+
+const CONFIG_IS_PLACEHOLDER = firebaseConfig.apiKey === "YOUR_ACTUAL_API_KEY";
 const ADMIN_CODE = "TECHPRO2-ADMIN";
-let currentUser = null; // {name, role}
+const EMAIL_DOMAIN = "techpro2-announcements.app"; // fake domain so usernames can be used as logins
+let currentUser = null; // { id, name, username, role, avatarColor, avatarUrl }
 
-/* ============ STORAGE HELPERS ============ */
-/* Uses Claude's cross-user window.storage when previewed inside Claude.ai.
-   Falls back to the browser's localStorage when this file is opened directly
-   or hosted elsewhere, so accounts/sessions/data still persist on reload. */
-const hasCloudStorage = (typeof window !== 'undefined') && !!window.storage;
-const LS_PREFIX = 'techpro2_';
+let app, auth, db;
+if(!CONFIG_IS_PLACEHOLDER){
+  app = firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.firestore();
+}
 
-async function loadShared(key, fallback){
-  if(hasCloudStorage){
-    try{
-      const r = await window.storage.get(key, true);
-      return r && r.value ? JSON.parse(r.value) : fallback;
-    }catch(e){ return fallback; }
-  }
-  try{
-    const raw = localStorage.getItem(LS_PREFIX + 'shared_' + key);
-    return raw ? JSON.parse(raw) : fallback;
-  }catch(e){ return fallback; }
-}
-async function saveShared(key, val){
-  if(hasCloudStorage){
-    try{ await window.storage.set(key, JSON.stringify(val), true); return; }
-    catch(e){ console.error('storage save failed', e); }
-  }
-  try{ localStorage.setItem(LS_PREFIX + 'shared_' + key, JSON.stringify(val)); }
-  catch(e){ console.error('localStorage save failed', e); }
-}
-async function loadPersonal(key, fallback){
-  if(hasCloudStorage){
-    try{
-      const r = await window.storage.get(key, false);
-      return r && r.value ? JSON.parse(r.value) : fallback;
-    }catch(e){ return fallback; }
-  }
-  try{
-    const raw = localStorage.getItem(LS_PREFIX + 'personal_' + key);
-    return raw ? JSON.parse(raw) : fallback;
-  }catch(e){ return fallback; }
-}
-async function savePersonal(key, val){
-  if(hasCloudStorage){
-    try{ await window.storage.set(key, JSON.stringify(val), false); return; }
-    catch(e){ console.error('storage save failed', e); }
-  }
-  try{ localStorage.setItem(LS_PREFIX + 'personal_' + key, JSON.stringify(val)); }
-  catch(e){ console.error('localStorage save failed', e); }
-}
+function usernameToEmail(username){ return `${username}@${EMAIL_DOMAIN}`; }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function truncateText(str, len){
   if(!str) return '';
@@ -995,18 +986,49 @@ function showToast(msg){
   t.classList.add('show');
   setTimeout(()=>t.classList.remove('show'), 2200);
 }
-
-/* ============ PASSWORD HASHING ============ */
-async function hashPassword(pw){
-  const enc = new TextEncoder().encode(pw);
-  const buf = await crypto.subtle.digest('SHA-256', enc);
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+function fmtTime(ts){
+  if(!ts) return 'sending…';
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  return d.toLocaleString();
 }
+function fmtDate(ts){
+  if(!ts) return '';
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  return d.toLocaleDateString();
+}
+
 const AVATAR_COLORS = ['#F2B705','#D6493B','#2F9E44','#3B6EC9','#9B59B6','#E67E22'];
 function colorForName(name){
   let h = 0;
   for(let i=0;i<name.length;i++) h = name.charCodeAt(i) + ((h<<5)-h);
   return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
+}
+
+function updateSyncBadge(state){
+  const dot = document.getElementById('syncDot');
+  const label = document.getElementById('syncLabel');
+  if(!dot || !label) return;
+  if(state === 'live'){
+    dot.style.background = '#2F9E44';
+    label.textContent = 'Live · synced for everyone';
+  } else if(state === 'connecting'){
+    dot.style.background = '#F2B705';
+    label.textContent = 'Connecting…';
+  } else if(state === 'offline'){
+    dot.style.background = '#D6493B';
+    label.textContent = 'Offline — retrying…';
+  } else {
+    dot.style.background = '#D6493B';
+    label.textContent = 'Setup needed — see SETUP.md';
+  }
+}
+
+if(CONFIG_IS_PLACEHOLDER){
+  document.addEventListener('DOMContentLoaded', () => {
+    updateSyncBadge('config');
+    document.getElementById('loginError').textContent =
+      'This site needs its Firebase config filled in first — see SETUP.md in your download.';
+  });
 }
 
 /* ============ AUTH TABS ============ */
@@ -1017,16 +1039,18 @@ function switchAuthTab(tab){
   document.getElementById('authTab-signup').style.display = tab === 'signup' ? 'block' : 'none';
 }
 
-/* ============ LOGIN ============ */
 function selectRole(role){
   document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
   document.querySelector(`.role-btn[data-role="${role}"]`).classList.add('active');
   document.getElementById('adminCodeWrap').style.display = role === 'admin' ? 'block' : 'none';
 }
 
+/* ============ SIGNUP ============ */
 async function doSignup(){
   const errEl = document.getElementById('signupError');
   errEl.textContent = '';
+  if(CONFIG_IS_PLACEHOLDER){ errEl.textContent = 'Firebase isn\'t configured yet — see SETUP.md.'; return; }
+
   const name = document.getElementById('signupName').value.trim();
   const username = document.getElementById('signupUsername').value.trim().toLowerCase();
   const pw = document.getElementById('signupPassword').value;
@@ -1043,76 +1067,76 @@ async function doSignup(){
     if(code !== ADMIN_CODE){ errEl.textContent = 'Incorrect admin code.'; return; }
   }
 
-  const accounts = await loadShared('accounts', []);
-  if(accounts.some(a => a.username === username)){
-    errEl.textContent = 'That username is already taken.';
-    return;
-  }
-  if(accounts.some(a => a.name.trim().toLowerCase() === name.toLowerCase())){
-    errEl.textContent = 'That display name is already in use — pick another.';
-    return;
-  }
-  const passHash = await hashPassword(pw);
-  const account = {
-    id: uid(),
-    name, username,
-    passHash,
-    role,
-    avatarColor: colorForName(name),
-    avatarUrl: '',
-    createdAt: Date.now()
-  };
-  accounts.push(account);
-  await saveShared('accounts', accounts);
+  try{
+    const nameCheck = await db.collection('users').where('nameLower','==', name.toLowerCase()).limit(1).get();
+    if(!nameCheck.empty){ errEl.textContent = 'That display name is already in use — pick another.'; return; }
 
-  currentUser = accountToUser(account);
-  await savePersonal('session', { id: account.id });
-  showToast('Account created — welcome!');
-  enterApp();
+    const cred = await auth.createUserWithEmailAndPassword(usernameToEmail(username), pw);
+    const profile = {
+      name, username,
+      nameLower: name.toLowerCase(),
+      role,
+      avatarColor: colorForName(name),
+      avatarUrl: '',
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    await db.collection('users').doc(cred.user.uid).set(profile);
+    showToast('Account created — welcome!');
+    // onAuthStateChanged fires enterApp() automatically
+  }catch(e){
+    if(e.code === 'auth/email-already-in-use') errEl.textContent = 'That username is already taken.';
+    else if(e.code === 'auth/weak-password') errEl.textContent = 'Password is too weak — use at least 8 characters.';
+    else errEl.textContent = e.message || 'Could not create account.';
+  }
 }
 
-function accountToUser(account){
-  return { id: account.id, name: account.name, username: account.username, role: account.role, avatarColor: account.avatarColor, avatarUrl: account.avatarUrl || '' };
-}
-
+/* ============ LOGIN ============ */
 async function doLogin(){
   const errEl = document.getElementById('loginError');
   errEl.textContent = '';
+  if(CONFIG_IS_PLACEHOLDER){ errEl.textContent = 'Firebase isn\'t configured yet — see SETUP.md.'; return; }
+
   const username = document.getElementById('loginUsername').value.trim().toLowerCase();
   const pw = document.getElementById('loginPassword').value;
   if(!username || !pw){ errEl.textContent = 'Please enter your username and password.'; return; }
 
-  const accounts = await loadShared('accounts', []);
-  const account = accounts.find(a => a.username === username);
-  if(!account){ errEl.textContent = 'No account with that username.'; return; }
-  const passHash = await hashPassword(pw);
-  if(passHash !== account.passHash){ errEl.textContent = 'Incorrect password.'; return; }
-
-  currentUser = accountToUser(account);
-  await savePersonal('session', { id: account.id });
-  enterApp();
-}
-
-async function tryRestoreSession(){
-  const session = await loadPersonal('session', null);
-  if(session && session.id){
-    const accounts = await loadShared('accounts', []);
-    const account = accounts.find(a => a.id === session.id);
-    if(account){
-      currentUser = accountToUser(account);
-      enterApp();
-    }
+  try{
+    await auth.signInWithEmailAndPassword(usernameToEmail(username), pw);
+    // onAuthStateChanged fires enterApp() automatically
+  }catch(e){
+    errEl.textContent = 'Incorrect username or password.';
   }
 }
 
 function doLogout(){
-  currentUser = null;
-  savePersonal('session', null);
-  if(chatPoll) clearInterval(chatPoll);
-  document.getElementById('mainApp').style.display = 'none';
-  document.getElementById('loginScreen').style.display = 'flex';
-  document.getElementById('loginUsername').value = '';
-  document.getElementById('loginPassword').value = '';
+  stopAllListeners();
+  auth.signOut();
+}
+
+/* Firebase keeps you signed in across restarts/devices automatically —
+   this listener is what makes login "just work" on reload. */
+if(!CONFIG_IS_PLACEHOLDER){
+  auth.onAuthStateChanged(async (user) => {
+    if(user){
+      updateSyncBadge('connecting');
+      try{
+        const doc = await db.collection('users').doc(user.uid).get();
+        if(doc.exists){
+          currentUser = { id: user.uid, ...doc.data() };
+          enterApp();
+        } else {
+          await auth.signOut();
+        }
+      }catch(e){
+        updateSyncBadge('offline');
+      }
+    } else {
+      currentUser = null;
+      stopAllListeners();
+      document.getElementById('mainApp').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+    }
+  });
 }
 
 /* ============ PROFILE ============ */
@@ -1127,6 +1151,7 @@ function openProfileModal(){
     <div class="form-row">
       <label class="field-label">Username</label>
       <input class="field" id="p_username" value="${escapeHtml(currentUser.username)}" maxlength="30">
+      <p class="hint">Changing this or your password requires your current password below.</p>
     </div>
     <div class="form-row">
       <label class="field-label">Profile photo URL <span class="hint">(optional)</span></label>
@@ -1147,6 +1172,10 @@ function openProfileModal(){
       <label class="field-label">Confirm new password</label>
       <input class="field" id="p_pw2" type="password" placeholder="Confirm new password">
     </div>
+    <div class="form-row">
+      <label class="field-label">Current password <span class="hint">(only needed if changing username or password)</span></label>
+      <input class="field" id="p_currentpw" type="password" placeholder="Your current password">
+    </div>
     <div class="login-error" id="profileError"></div>
     <div class="modal-close-row">
       <button class="ghost-btn" onclick="closeModal()">Cancel</button>
@@ -1165,6 +1194,7 @@ async function submitProfile(){
   const newAvatarUrl = document.getElementById('p_avatarUrl').value.trim();
   const pw1 = document.getElementById('p_pw1').value;
   const pw2 = document.getElementById('p_pw2').value;
+  const currentPw = document.getElementById('p_currentpw').value;
 
   if(!newName || !newUsername){ errEl.textContent = 'Name and username cannot be empty.'; return; }
   if(newName.length < 8){ errEl.textContent = 'Display name must be at least 8 characters.'; return; }
@@ -1174,34 +1204,52 @@ async function submitProfile(){
     if(pw1 !== pw2){ errEl.textContent = 'New passwords do not match.'; return; }
   }
 
-  const accounts = await loadShared('accounts', []);
-  const idx = accounts.findIndex(a => a.id === currentUser.id);
-  if(idx === -1){ errEl.textContent = 'Account not found.'; return; }
+  const usernameChanged = newUsername !== currentUser.username;
+  const passwordChanged = !!pw1;
 
-  if(newUsername !== accounts[idx].username && accounts.some(a => a.username === newUsername)){
-    errEl.textContent = 'That username is already taken.';
-    return;
+  try{
+    if(usernameChanged || passwordChanged){
+      if(!currentPw){ errEl.textContent = 'Enter your current password to change username or password.'; return; }
+      const cred = firebase.auth.EmailAuthProvider.credential(usernameToEmail(currentUser.username), currentPw);
+      await auth.currentUser.reauthenticateWithCredential(cred);
+    }
+
+    if(newName.toLowerCase() !== currentUser.name.toLowerCase()){
+      const nameCheck = await db.collection('users').where('nameLower','==', newName.toLowerCase()).limit(1).get();
+      if(!nameCheck.empty && nameCheck.docs[0].id !== currentUser.id){
+        errEl.textContent = 'That display name is already in use — pick another.';
+        return;
+      }
+    }
+
+    if(usernameChanged){
+      await auth.currentUser.updateEmail(usernameToEmail(newUsername));
+    }
+    if(passwordChanged){
+      await auth.currentUser.updatePassword(pw1);
+    }
+
+    await db.collection('users').doc(currentUser.id).update({
+      name: newName,
+      nameLower: newName.toLowerCase(),
+      username: newUsername,
+      avatarColor: newColor,
+      avatarUrl: newAvatarUrl
+    });
+
+    currentUser.name = newName;
+    currentUser.username = newUsername;
+    currentUser.avatarColor = newColor;
+    currentUser.avatarUrl = newAvatarUrl;
+    closeModal();
+    showToast('Profile updated!');
+    applyAvatarDisplay();
+  }catch(e){
+    if(e.code === 'auth/wrong-password') errEl.textContent = 'Current password is incorrect.';
+    else if(e.code === 'auth/email-already-in-use') errEl.textContent = 'That username is already taken.';
+    else if(e.code === 'auth/requires-recent-login') errEl.textContent = 'Please log out and back in, then try again.';
+    else errEl.textContent = e.message || 'Could not update profile.';
   }
-  if(newName.toLowerCase() !== accounts[idx].name.toLowerCase() &&
-     accounts.some(a => a.id !== currentUser.id && a.name.trim().toLowerCase() === newName.toLowerCase())){
-    errEl.textContent = 'That display name is already in use — pick another.';
-    return;
-  }
-
-  accounts[idx].name = newName;
-  accounts[idx].username = newUsername;
-  accounts[idx].avatarColor = newColor;
-  accounts[idx].avatarUrl = newAvatarUrl;
-  if(pw1){ accounts[idx].passHash = await hashPassword(pw1); }
-  await saveShared('accounts', accounts);
-
-  currentUser.name = newName;
-  currentUser.username = newUsername;
-  currentUser.avatarColor = newColor;
-  currentUser.avatarUrl = newAvatarUrl;
-  closeModal();
-  showToast('Profile updated!');
-  applyAvatarDisplay();
 }
 
 function applyAvatarDisplay(){
@@ -1220,7 +1268,11 @@ function applyAvatarDisplay(){
 }
 
 /* ============ APP SHELL ============ */
-let chatPoll = null;
+let listeners = []; // active onSnapshot unsubscribe functions
+function stopAllListeners(){
+  listeners.forEach(unsub => { try{ unsub(); }catch(e){} });
+  listeners = [];
+}
 
 function enterApp(){
   document.getElementById('loginScreen').style.display = 'none';
@@ -1228,21 +1280,20 @@ function enterApp(){
   document.getElementById('whoName').textContent = currentUser.name;
   document.getElementById('whoRole').textContent = currentUser.role === 'admin' ? 'Class Admin' : 'Student';
   applyAvatarDisplay();
+  updateSyncBadge('live');
 
   const isAdmin = currentUser.role === 'admin';
   document.getElementById('adminTabBtn').style.display = isAdmin ? 'flex' : 'none';
   document.querySelectorAll('.admin-only').forEach(el => el.style.display = isAdmin ? 'flex' : 'none');
-  document.getElementById('chatInputRow').style.display = isAdmin ? 'flex' : 'none';
-  document.getElementById('chatReadonlyNote').style.display = isAdmin ? 'none' : 'block';
+  document.getElementById('chatInputRow').style.display = 'flex';
+  document.getElementById('chatReadonlyNote').style.display = 'none';
 
-  renderAnnouncements();
-  renderReminders();
-  renderGallery();
-  renderChat();
-  if(isAdmin) renderStats();
-
-  if(chatPoll) clearInterval(chatPoll);
-  chatPoll = setInterval(()=>{ renderChat(); if(isAdmin) renderStats(); }, 4000);
+  stopAllListeners();
+  listenAnnouncements();
+  listenReminders();
+  listenGallery();
+  listenChat();
+  if(isAdmin) listenStats();
 }
 
 function showPanel(name){
@@ -1252,10 +1303,18 @@ function showPanel(name){
   document.querySelector(`.tab-btn[data-panel="${name}"]`).classList.add('active');
 }
 
-/* ============ ANNOUNCEMENTS ============ */
-async function renderAnnouncements(){
-  const list = await loadShared('announcements', []);
-  list.sort((a,b)=> (b.pinned - a.pinned) || (b.createdAt - a.createdAt));
+/* ============ ANNOUNCEMENTS (live) ============ */
+function listenAnnouncements(){
+  const unsub = db.collection('announcements').orderBy('createdAt','desc')
+    .onSnapshot(snap => {
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      list.sort((a,b)=> (b.pinned?1:0) - (a.pinned?1:0));
+      renderAnnouncements(list);
+    }, err => { console.error(err); updateSyncBadge('offline'); });
+  listeners.push(unsub);
+}
+
+function renderAnnouncements(list){
   const grid = document.getElementById('announcementsGrid');
   if(list.length === 0){
     grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
@@ -1265,6 +1324,7 @@ async function renderAnnouncements(){
     </div>`;
     return;
   }
+  window.__anns = list;
   grid.innerHTML = list.map(a => `
     <div class="pin-card" style="cursor:pointer" onclick="openAnnouncementView('${a.id}')">
       ${a.pinned ? '<div class="ribbon-pinned">PINNED</div>' : ''}
@@ -1272,17 +1332,25 @@ async function renderAnnouncements(){
       <p>${escapeHtml(truncateText(a.content, 140))}</p>
       <div class="pin-meta">
         <span>${escapeHtml(a.author || 'Adviser')}</span>
-        <span>${escapeHtml(a.date || '')}</span>
+        <span>${escapeHtml(fmtDate(a.createdAt))}</span>
       </div>
       ${currentUser.role==='admin' ? `<div class="card-btn-row"><button class="danger-btn" onclick="event.stopPropagation(); deleteItem('announcements','${a.id}')">Delete</button></div>` : ''}
     </div>
   `).join('');
 }
 
-/* ============ REMINDERS ============ */
-async function renderReminders(){
-  const list = await loadShared('reminders', []);
-  list.sort((a,b)=> new Date(a.dueDate||0) - new Date(b.dueDate||0));
+/* ============ REMINDERS (live) ============ */
+function listenReminders(){
+  const unsub = db.collection('reminders').orderBy('createdAt','desc')
+    .onSnapshot(snap => {
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      list.sort((a,b)=> new Date(a.dueDate||'2999-01-01') - new Date(b.dueDate||'2999-01-01'));
+      renderReminders(list);
+    }, err => { console.error(err); updateSyncBadge('offline'); });
+  listeners.push(unsub);
+}
+
+function renderReminders(list){
   const grid = document.getElementById('remindersGrid');
   if(list.length === 0){
     grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
@@ -1305,105 +1373,118 @@ async function renderReminders(){
   `).join('');
 }
 
-async function deleteItem(key, id){
+async function deleteItem(collection, id){
   if(currentUser.role !== 'admin'){ showToast('Only the Class Admin can delete this.'); return; }
-  const list = await loadShared(key, []);
-  const next = list.filter(x => x.id !== id);
-  await saveShared(key, next);
-  if(key === 'announcements') renderAnnouncements();
-  if(key === 'reminders') renderReminders();
-  if(key === 'gallery') renderGallery();
-  showToast('Removed.');
+  try{
+    await db.collection(collection).doc(id).delete();
+    showToast('Removed.');
+  }catch(e){ showToast('Could not delete — check your connection.'); }
 }
 
-/* ============ CHAT ============ */
-let lastChatCount = -1;
-async function renderChat(force){
-  const list = await loadShared('chat_messages', []);
-  if(!force && list.length === lastChatCount) return;
-  lastChatCount = list.length;
+/* ============ CHAT (live, public — everyone can post) ============ */
+function listenChat(){
+  const unsub = db.collection('chat_messages').orderBy('createdAt').limitToLast(300)
+    .onSnapshot(snap => {
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderChat(list);
+    }, err => { console.error(err); updateSyncBadge('offline'); });
+  listeners.push(unsub);
+}
+
+function renderChat(list){
   const wrap = document.getElementById('chatMessages');
-  const wasAtBottom = wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 40;
+  const wasAtBottom = wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 60;
   if(list.length === 0){
     wrap.innerHTML = `<div class="empty-state"><span class="emoji">💬</span><h4>No messages yet</h4><p>Say hi to your blockmates!</p></div>`;
     return;
   }
   wrap.innerHTML = list.map(m => {
-    const mine = m.name === currentUser.name;
+    const mine = m.uid === currentUser.id;
+    const canDelete = currentUser.role === 'admin' || mine;
     return `<div class="chat-bubble ${mine?'me':''} ${m.role==='admin'?'admin-msg':''}">
       <div class="who-line">${escapeHtml(m.name)}${m.role==='admin' ? ' · Admin' : ''}</div>
       ${escapeHtml(m.text)}
-      <div class="time-line">${escapeHtml(m.time)}
-        ${currentUser.role==='admin' ? `<button class="danger-btn" style="margin-left:6px;padding:2px 8px" onclick="deleteChat('${m.id}')">${mine ? 'Unsend' : 'Delete'}</button>` : ''}
+      <div class="time-line">${escapeHtml(fmtTime(m.createdAt))}
+        ${canDelete ? `<button class="danger-btn" style="margin-left:6px;padding:2px 8px" onclick="deleteChat('${m.id}')">${mine ? 'Unsend' : 'Delete'}</button>` : ''}
       </div>
     </div>`;
   }).join('');
-  if(wasAtBottom || force) wrap.scrollTop = wrap.scrollHeight;
+  wrap.scrollTop = wrap.scrollHeight;
+  void wasAtBottom;
 }
 
 async function sendChat(){
-  if(currentUser.role !== 'admin'){ showToast('Only the Class Admin can post in chat.'); return; }
   const input = document.getElementById('chatInput');
   const text = input.value.trim();
   if(!text) return;
-  const list = await loadShared('chat_messages', []);
-  list.push({
-    id: uid(),
-    name: currentUser.name,
-    role: currentUser.role,
-    text,
-    time: new Date().toLocaleString()
-  });
-  if(list.length > 300) list.shift();
-  await saveShared('chat_messages', list);
   input.value = '';
-  lastChatCount = -1;
-  renderChat(true);
+  try{
+    await db.collection('chat_messages').add({
+      name: currentUser.name,
+      uid: currentUser.id,
+      role: currentUser.role,
+      text,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }catch(e){ showToast('Message failed to send — check your connection.'); }
 }
 
 async function deleteChat(id){
-  if(currentUser.role !== 'admin'){ showToast('Only the Class Admin can remove messages.'); return; }
-  const list = await loadShared('chat_messages', []);
-  await saveShared('chat_messages', list.filter(m => m.id !== id));
-  lastChatCount = -1;
-  renderChat(true);
+  try{
+    await db.collection('chat_messages').doc(id).delete();
+  }catch(e){ showToast('Could not remove message.'); }
 }
 
-/* ============ GALLERY ============ */
-async function renderGallery(){
-  const list = await loadShared('gallery', []);
+/* ============ GALLERY (live) ============ */
+function listenGallery(){
+  const unsub = db.collection('gallery').orderBy('createdAt','desc')
+    .onSnapshot(snap => {
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderGallery(list);
+    }, err => { console.error(err); updateSyncBadge('offline'); });
+  listeners.push(unsub);
+}
+
+function renderGallery(list){
   const grid = document.getElementById('galleryGrid');
   if(list.length === 0){
     grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><span class="emoji">🖼️</span><h4>No photos yet</h4><p>Add the first class photo!</p></div>`;
     return;
   }
-  grid.innerHTML = list.slice().reverse().map(g => `
+  grid.innerHTML = list.map(g => `
     <div class="gallery-card">
       <img src="${escapeHtml(g.url)}" alt="${escapeHtml(g.caption)}" onerror="this.src='https://placehold.co/400x300/1B2A4A/F2B705?text=Image+not+found'">
       <div class="cap">
         ${escapeHtml(g.caption || 'Untitled')}
-        <span class="by">by ${escapeHtml(g.addedBy)} ${currentUser.role==='admin' ? `· <a href="#" onclick="deleteItem('gallery','${g.id}'); return false;" style="color:var(--red)">delete</a>` : ''}</span>
+        <span class="by">by ${escapeHtml(g.addedBy)} ${(currentUser.role==='admin' || g.addedById===currentUser.id) ? `· <a href="#" onclick="deleteItem('gallery','${g.id}'); return false;" style="color:var(--red)">delete</a>` : ''}</span>
       </div>
     </div>
   `).join('');
 }
 
-/* ============ ADMIN STATS ============ */
-async function renderStats(){
-  const [ann, rem, chat, gal] = await Promise.all([
-    loadShared('announcements', []),
-    loadShared('reminders', []),
-    loadShared('chat_messages', []),
-    loadShared('gallery', [])
-  ]);
-  document.getElementById('statsLine').textContent =
-    `${ann.length} announcement(s) · ${rem.length} reminder(s) · ${chat.length} chat message(s) · ${gal.length} photo(s).`;
+/* ============ ADMIN STATS (live) ============ */
+function listenStats(){
+  ['announcements','reminders','chat_messages','gallery'].forEach(col => {
+    const unsub = db.collection(col).onSnapshot(() => refreshStatsLine(), () => {});
+    listeners.push(unsub);
+  });
+}
+async function refreshStatsLine(){
+  try{
+    const [ann, rem, chat, gal] = await Promise.all([
+      db.collection('announcements').get(),
+      db.collection('reminders').get(),
+      db.collection('chat_messages').get(),
+      db.collection('gallery').get()
+    ]);
+    document.getElementById('statsLine').textContent =
+      `${ann.size} announcement(s) · ${rem.size} reminder(s) · ${chat.size} chat message(s) · ${gal.size} photo(s).`;
+  }catch(e){ /* ignore */ }
 }
 
 /* ============ MODALS ============ */
-async function openAnnouncementView(id){
-  const list = await loadShared('announcements', []);
-  const a = list.find(x => x.id === id);
+function openAnnouncementView(id){
+  const a = (window.__anns || []).find(x => x.id === id);
   if(!a) return;
   document.getElementById('modalBox').style.maxWidth = '560px';
   document.getElementById('modalBox').innerHTML = `
@@ -1412,7 +1493,7 @@ async function openAnnouncementView(id){
       <h2 class="ann-view-title">${escapeHtml(a.title)}</h2>
       <div class="ann-view-meta">
         <span>🖋️ ${escapeHtml(a.author || 'Adviser')}</span>
-        <span>🗓️ ${escapeHtml(a.date || '')}</span>
+        <span>🗓️ ${escapeHtml(fmtDate(a.createdAt))}</span>
       </div>
       <div class="ann-view-body">${escapeHtml(a.content).replace(/\n/g,'<br>')}</div>
       <div class="modal-close-row">
@@ -1472,31 +1553,28 @@ async function submitAddModal(type){
   const body = document.getElementById('m_body').value.trim();
   if(!title || !body){ showToast('Please fill in all fields.'); return; }
 
-  const list = await loadShared(type, []);
-  if(type === 'announcements'){
-    list.push({
-      id: uid(),
-      title, content: body,
-      pinned: document.getElementById('m_pinned').checked,
-      author: currentUser.name,
-      date: new Date().toLocaleDateString(),
-      createdAt: Date.now()
-    });
-  } else {
-    list.push({
-      id: uid(),
-      title, details: body,
-      dueDate: document.getElementById('m_due').value,
-      priority: document.getElementById('m_priority').value,
-      author: currentUser.name,
-      createdAt: Date.now()
-    });
-  }
-  await saveShared(type, list);
-  closeModal();
-  showToast(type === 'announcements' ? 'Announcement posted!' : 'Reminder added!');
-  if(type === 'announcements') renderAnnouncements(); else renderReminders();
-  renderStats();
+  try{
+    if(type === 'announcements'){
+      await db.collection('announcements').add({
+        title, content: body,
+        pinned: document.getElementById('m_pinned').checked,
+        author: currentUser.name,
+        authorId: currentUser.id,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    } else {
+      await db.collection('reminders').add({
+        title, details: body,
+        dueDate: document.getElementById('m_due').value,
+        priority: document.getElementById('m_priority').value,
+        author: currentUser.name,
+        authorId: currentUser.id,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+    closeModal();
+    showToast(type === 'announcements' ? 'Announcement posted!' : 'Reminder added!');
+  }catch(e){ showToast('Could not post — check your connection.'); }
 }
 
 function openImportModal(type){
@@ -1524,30 +1602,33 @@ async function submitImport(type){
   catch(e){ showToast('That is not valid JSON.'); return; }
   if(!Array.isArray(parsed)){ showToast('Expected a JSON array.'); return; }
 
-  const list = await loadShared(type, []);
   const isAnn = type === 'announcements';
-  parsed.forEach(item => {
-    if(isAnn){
-      if(!item.title || !item.content) return;
-      list.push({
-        id: uid(), title: item.title, content: item.content,
-        pinned: !!item.pinned, author: currentUser.name,
-        date: new Date().toLocaleDateString(), createdAt: Date.now()
-      });
-    } else {
-      if(!item.title || !item.details) return;
-      list.push({
-        id: uid(), title: item.title, details: item.details,
-        dueDate: item.dueDate || '', priority: item.priority || 'Medium',
-        author: currentUser.name, createdAt: Date.now()
-      });
-    }
-  });
-  await saveShared(type, list);
-  closeModal();
-  showToast('Import complete!');
-  if(isAnn) renderAnnouncements(); else renderReminders();
-  renderStats();
+  try{
+    const batch = db.batch();
+    parsed.forEach(item => {
+      if(isAnn){
+        if(!item.title || !item.content) return;
+        const ref = db.collection('announcements').doc();
+        batch.set(ref, {
+          title: item.title, content: item.content,
+          pinned: !!item.pinned, author: currentUser.name, authorId: currentUser.id,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } else {
+        if(!item.title || !item.details) return;
+        const ref = db.collection('reminders').doc();
+        batch.set(ref, {
+          title: item.title, details: item.details,
+          dueDate: item.dueDate || '', priority: item.priority || 'Medium',
+          author: currentUser.name, authorId: currentUser.id,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+    });
+    await batch.commit();
+    closeModal();
+    showToast('Import complete!');
+  }catch(e){ showToast('Import failed — check your connection.'); }
 }
 
 function openAddPhotoModal(){
@@ -1573,21 +1654,19 @@ async function submitPhoto(){
   const url = document.getElementById('m_photo_url').value.trim();
   const cap = document.getElementById('m_photo_cap').value.trim();
   if(!url){ showToast('Please paste an image URL.'); return; }
-  const list = await loadShared('gallery', []);
-  list.push({ id: uid(), url, caption: cap, addedBy: currentUser.name });
-  await saveShared('gallery', list);
-  closeModal();
-  showToast('Photo added!');
-  renderGallery();
-  renderStats();
+  try{
+    await db.collection('gallery').add({
+      url, caption: cap, addedBy: currentUser.name, addedById: currentUser.id,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    closeModal();
+    showToast('Photo added!');
+  }catch(e){ showToast('Could not add photo — check your connection.'); }
 }
 
 document.getElementById('modalOverlay').addEventListener('click', (e)=>{
   if(e.target.id === 'modalOverlay') closeModal();
 });
-
-/* ============ INIT ============ */
-tryRestoreSession();
 </script>
 </body>
 </html>
