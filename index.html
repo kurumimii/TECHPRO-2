@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>11 TECHPRO 2 ANNOUNCEMENTS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1B2A4A;
+    --navy-light:#2B3F66;
+    --navy-deep:#101c33;
+    --gold:#F2B705;
+    --gold-soft:#FCE8A6;
+    --paper:#F7F3E9;
+    --paper-dark:#ECE4D0;
+    --card:#FFFDF8;
+    --red:#D6493B;
+    --red-soft:#F7DCD8;
+    --green:#2F9E44;
+    --green-soft:#DCF0E2;
+    --ink:#1F2430;
+    --ink-soft:#63697A;
+    --white:#FFFFFF;
+    --radius:16px;
+    --shadow:0 10px 28px rgba(16,28,51,0.14);
+    --shadow-sm:0 4px 12px rgba(16,28,51,0.10);
+    --font-display:'Baloo 2', system-ui, sans-serif;
+    --font-body:'Inter', system-ui, sans-serif;
+    --font-mono:'Space Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--font-body);
+    color:var(--ink);
+    background-color:var(--paper);
+    background-image:radial-gradient(circle, rgba(27,42,74,0.06) 1px, transparent 1px);
+    background-size:16px 16px;
+    min-height:100vh;
+  }
+  ::selection{background:var(--gold-soft);}
+  button{font-family:inherit;cursor:pointer;}
+  input,textarea,select{font-family:inherit;}
+  a{color:inherit;}
+  :focus-visible{outline:3px solid var(--gold); outline-offset:2px;}
+
+  /* ---------- Layout shells ---------- */
+  #loginScreen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  #mainApp{display:none; min-height:100vh; flex-direction:column;}
+
+  /* ---------- Login card ---------- */
+  .login-wrap{
+    display:flex;
+    max-width:920px;
+    width:100%;
+    background:var(--card);
+    border-radius:22px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .login-hero{
+    flex:1.1;
+    background:linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 100%);
+    color:var(--white);
+    padding:48px 40px;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    overflow:hidden;
+  }
+  .login-hero::after{
+    content:"";
+    position:absolute;
+    right:-60px; top:-60px;
+    width:220px; height:220px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(242,183,5,0.35), transparent 70%);
+  }
+  .login-hero::before{
+    content:"";
+    position:absolute;
+    left:-40px; bottom:-80px;
+    width:200px; height:200px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(242,183,5,0.18), transparent 70%);
+  }
+  .badge-tag{
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(242,183,5,0.16);
+    border:1px solid rgba(242,183,5,0.5);
+    color:var(--gold);
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    padding:6px 12px;
+    border-radius:999px;
+    width:fit-content;
+    text-transform:uppercase;
+  }
+  .login-hero h1{
+    font-family:var(--font-display);
+    font-size:clamp(28px,4vw,38px);
+    line-height:1.08;
+    margin:20px 0 8px;
+    font-weight:800;
+    position:relative; z-index:1;
+  }
+  .login-hero p.school{
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:15px;
+    color:var(--gold-soft);
+    margin:0 0 18px;
+    position:relative; z-index:1;
+  }
+  .login-hero .tagline{
+    font-size:14px;
+    color:rgba(255,255,255,0.75);
+    line-height:1.6;
+    max-width:340px;
+    position:relative; z-index:1;
+  }
+  .hero-foot{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:rgba(255,255,255,0.5);
+    position:relative; z-index:1;
+  }
+  .login-form{
+    flex:1;
+    padding:48px 40px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    justify-content:center;
+  }
+  .login-form h2{
+    font-family:var(--font-display);
+    font-size:22px;
+    margin:0 0 2px;
+    color:var(--navy);
+  }
+  .login-form .sub{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .field-label{
+    font-size:12px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--ink-soft);
+    margin-bottom:4px;
+    display:block;
+  }
+  .field{
+    width:100%;
+    padding:12px 14px;
+    border-radius:10px;
+    border:2px solid var(--paper-dark);
+    background:var(--white);
+    font-size:14px;
+    color:var(--ink);
+    transition:border-color .15s ease;
+  }
+  .field:focus{border-color:var(--navy);}
+  .role-toggle{
+    display:flex;
+    gap:8px;
+  }
+  .role-btn{
+    flex:1;
+    padding:10px;
+    border-radius:10px;
+    border:2px solid var(--paper-dark);
+    background:var(--white);
+    font-weight:700;
+    font-size:13px;
+    color:var(--ink-soft);
+    transition:all .15s ease;
+  }
+  .role-btn.active{
+    border-color:var(--navy);
+    background:var(--navy);
+    color:var(--white);
+  }
+  #adminCodeWrap{display:none;}
+  .primary-btn{
+    background:var(--gold);
+    color:var(--navy-deep);
+    border:none;
+    padding:13px 18px;
+    border-radius:10px;
+    font-weight:800;
+    font-size:14px;
+    letter-spacing:0.02em;
+    box-shadow:0 6px 14px rgba(242,183,5,0.35);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .primary-btn:hover{transform:translateY(-1px); box-shadow:0 8px 18px rgba(242,183,5,0.45);}
+  .primary-btn:active{transform:translateY(0);}
+  .ghost-btn{
+    background:transparent;
+    border:2px solid var(--paper-dark);
+    color:var(--ink);
+    padding:10px 16px;
+    border-radius:10px;
+    font-weight:700;
+    font-size:13px;
+  }
+  .ghost-btn:hover{border-color:var(--navy);}
+  .danger-btn{
+    background:var(--red-soft);
+    color:var(--red);
+    border:none;
+    padding:7px 12px;
+    border-radius:8px;
+    font-weight:700;
+    font-size:12px;
+  }
+  .login-error{
+    font-size:12px;
+    color:var(--red);
+    font-weight:600;
+    min-height:16px;
+  }
+  .hint{
+    font-size:11px;
+    color:var(--ink-soft);
+  }
+  .auth-tab-btn{
+    flex:1;
+    background:transparent;
+    border:none;
+    border-bottom:3px solid var(--paper-dark);
+    padding:8px 4px 10px;
+    font-weight:700;
+    font-size:13.5px;
+    color:var(--ink-soft);
+  }
+  .auth-tab-btn.active{
+    color:var(--navy);
+    border-bottom-color:var(--gold);
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    background:linear-gradient(120deg, var(--navy), var(--navy-light));
+    color:var(--white);
+    padding:16px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    box-shadow:0 4px 16px rgba(16,28,51,0.2);
+    position:sticky; top:0; z-index:20;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .brand-mark{
+    width:44px;height:44px;
+    border-radius:12px;
+    background:var(--gold);
+    color:var(--navy-deep);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:15px;
+    flex-shrink:0;
+  }
+  .brand-text h1{
+    font-family:var(--font-display);
+    font-size:17px;
+    margin:0;
+    letter-spacing:0.01em;
+  }
+  .brand-text p{
+    margin:1px 0 0;
+    font-size:11.5px;
+    color:var(--gold-soft);
+    font-weight:600;
+  }
+  .topbar-right{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .who{
+    text-align:right;
+    font-size:12px;
+  }
+  .who .name{font-weight:700; font-size:13.5px;}
+  .who .role{
+    font-family:var(--font-mono);
+    font-size:10px;
+    color:var(--gold-soft);
+    text-transform:uppercase;
+  }
+  .avatar-circle{
+    width:36px;height:36px;
+    border-radius:50%;
+    background:var(--gold);
+    color:var(--navy-deep);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800; font-size:14px;
+    flex-shrink:0;
+  }
+  .logout-btn{
+    background:rgba(255,255,255,0.1);
+    border:1px solid rgba(255,255,255,0.25);
+    color:var(--white);
+    padding:8px 14px;
+    border-radius:8px;
+    font-size:12px;
+    font-weight:700;
+  }
+  .logout-btn:hover{background:rgba(255,255,255,0.18);}
+
+  /* ---------- Tabs (folder tabs) ---------- */
+  .tabbar{
+    display:flex;
+    gap:6px;
+    padding:14px 28px 0;
+    background:var(--paper);
+    overflow-x:auto;
+  }
+  .tab-btn{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--paper-dark);
+    color:var(--ink-soft);
+    border:none;
+    padding:11px 20px;
+    font-weight:700;
+    font-size:13px;
+    border-radius:12px 12px 0 0;
+    white-space:nowrap;
+    transition:all .15s ease;
+    position:relative;
+    top:2px;
+  }
+  .tab-btn svg{width:16px;height:16px;flex-shrink:0;}
+  .tab-btn.active{
+    background:var(--card);
+    color:var(--navy);
+    box-shadow:0 -3px 0 var(--gold) inset;
+  }
+  .tab-btn:not(.active):hover{background:#e2dac2;}
+
+  /* ---------- Content area ---------- */
+  .content{
+    flex:1;
+    background:var(--card);
+    padding:28px;
+    border-top-left-radius:0;
+  }
+  .panel{display:none;}
+  .panel.active{display:block; animation:fadeIn .25s ease;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+  .panel-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:20px;
+  }
+  .panel-head h2{
+    font-family:var(--font-display);
+    font-size:24px;
+    margin:0 0 4px;
+    color:var(--navy);
+  }
+  .panel-head .desc{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .panel-actions{display:flex; gap:8px; flex-wrap:wrap;}
+
+  /* ---------- Corkboard grid & pin cards ---------- */
+  .board-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(270px,1fr));
+    gap:22px;
+    padding-top:8px;
+  }
+  .pin-card{
+    background:var(--card);
+    border-radius:12px;
+    box-shadow:var(--shadow-sm);
+    padding:20px 18px 16px;
+    position:relative;
+    border:1px solid rgba(27,42,74,0.06);
+  }
+  .pin-card:nth-child(3n+1){transform:rotate(-0.6deg);}
+  .pin-card:nth-child(3n+2){transform:rotate(0.5deg);}
+  .pin-card:nth-child(3n){transform:rotate(-0.3deg);}
+  .pin-card::before{
+    content:"";
+    position:absolute;
+    top:-9px; left:50%;
+    transform:translateX(-50%);
+    width:16px; height:16px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #fff2b8, var(--gold) 70%);
+    box-shadow:0 3px 5px rgba(0,0,0,0.25);
+  }
+  .pin-card.reminder::before{
+    background:radial-gradient(circle at 35% 35%, #ffb3ab, var(--red) 70%);
+  }
+  .ribbon-pinned{
+    position:absolute;
+    top:10px; right:-6px;
+    background:var(--gold);
+    color:var(--navy-deep);
+    font-size:10px;
+    font-weight:800;
+    padding:3px 10px;
+    border-radius:6px 0 0 6px;
+    letter-spacing:0.03em;
+  }
+  .pin-card h3{
+    font-family:var(--font-display);
+    font-size:16.5px;
+    margin:6px 0 8px;
+    color:var(--navy);
+    padding-right:10px;
+  }
+  .pin-card p{
+    font-size:13.5px;
+    line-height:1.55;
+    color:var(--ink);
+    margin:0 0 14px;
+    white-space:pre-wrap;
+  }
+  .pin-meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    color:var(--ink-soft);
+    border-top:1px dashed var(--paper-dark);
+    padding-top:10px;
+  }
+  .priority-tag{
+    font-size:10px;
+    font-weight:800;
+    padding:3px 9px;
+    border-radius:999px;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+  }
+  .priority-High{background:var(--red-soft); color:var(--red);}
+  .priority-Medium{background:var(--gold-soft); color:#8a6400;}
+  .priority-Low{background:var(--green-soft); color:var(--green);}
+  .card-btn-row{display:flex; gap:6px; margin-top:10px;}
+
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--ink-soft);
+  }
+  .empty-state .emoji{font-size:40px; display:block; margin-bottom:10px;}
+  .empty-state h4{font-family:var(--font-display); color:var(--navy); margin:0 0 6px; font-size:17px;}
+  .empty-state p{font-size:13px; margin:0;}
+
+  /* ---------- Chat ---------- */
+  .chat-shell{
+    display:flex;
+    flex-direction:column;
+    height:520px;
+    background:var(--paper);
+    border-radius:14px;
+    border:1px solid var(--paper-dark);
+    overflow:hidden;
+  }
+  .chat-messages{
+    flex:1;
+    overflow-y:auto;
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .chat-bubble{
+    max-width:70%;
+    padding:10px 14px;
+    border-radius:14px;
+    font-size:13.5px;
+    line-height:1.4;
+    position:relative;
+    background:var(--card);
+    box-shadow:var(--shadow-sm);
+    align-self:flex-start;
+  }
+  .chat-bubble.me{
+    align-self:flex-end;
+    background:var(--navy);
+    color:var(--white);
+  }
+  .chat-bubble.admin-msg{border-left:3px solid var(--gold);}
+  .chat-bubble .who-line{
+    font-size:10.5px;
+    font-weight:800;
+    margin-bottom:3px;
+    color:var(--gold);
+  }
+  .chat-bubble.me .who-line{color:var(--gold-soft);}
+  .chat-bubble .time-line{
+    font-family:var(--font-mono);
+    font-size:9.5px;
+    opacity:0.6;
+    margin-top:4px;
+  }
+  .chat-input-row{
+    display:flex;
+    gap:8px;
+    padding:14px;
+    background:var(--card);
+    border-top:1px solid var(--paper-dark);
+  }
+  .chat-input-row input{flex:1;}
+  .chat-del{
+    position:absolute; top:-6px; right:-6px;
+    background:var(--red);
+    color:white;
+    border:none;
+    border-radius:50%;
+    width:18px;height:18px;
+    font-size:11px;
+    line-height:1;
+    display:none;
+  }
+  .chat-bubble:hover .chat-del{display:block;}
+
+  /* ---------- Gallery ---------- */
+  .gallery-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(200px,1fr));
+    gap:18px;
+  }
+  .gallery-card{
+    background:var(--card);
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:var(--shadow-sm);
+    border:1px solid rgba(27,42,74,0.06);
+  }
+  .gallery-card img{
+    width:100%; height:150px; object-fit:cover; display:block;
+    background:var(--paper-dark);
+  }
+  .gallery-card .cap{
+    padding:10px 12px;
+    font-size:12.5px;
+  }
+  .gallery-card .cap .by{
+    font-family:var(--font-mono);
+    font-size:10px;
+    color:var(--ink-soft);
+    display:block;
+    margin-top:4px;
+  }
+
+  /* ---------- Admin panel ---------- */
+  .admin-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+  }
+  .admin-box{
+    background:var(--paper);
+    border:1px solid var(--paper-dark);
+    border-radius:14px;
+    padding:20px;
+  }
+  .admin-box h3{
+    font-family:var(--font-display);
+    font-size:16px;
+    color:var(--navy);
+    margin:0 0 12px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .form-row{margin-bottom:12px;}
+  textarea.field{resize:vertical; min-height:70px; font-family:var(--font-mono); font-size:12.5px;}
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(16,28,51,0.55);
+    display:none;
+    align-items:center; justify-content:center;
+    z-index:100;
+    padding:20px;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal-box{
+    background:var(--card);
+    border-radius:16px;
+    padding:26px;
+    max-width:480px;
+    width:100%;
+    box-shadow:var(--shadow);
+    max-height:85vh;
+    overflow-y:auto;
+  }
+  .modal-box h3{
+    font-family:var(--font-display);
+    color:var(--navy);
+    margin:0 0 14px;
+    font-size:18px;
+  }
+  .modal-close-row{display:flex; justify-content:flex-end; gap:8px; margin-top:16px;}
+
+  .toast{
+    position:fixed;
+    bottom:24px; left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--navy-deep);
+    color:var(--white);
+    padding:12px 20px;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:600;
+    box-shadow:var(--shadow);
+    opacity:0;
+    pointer-events:none;
+    transition:all .25s ease;
+    z-index:200;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  @media (max-width:760px){
+    .login-wrap{flex-direction:column;}
+    .login-hero{padding:32px 26px;}
+    .admin-grid{grid-template-columns:1fr;}
+    .topbar{padding:12px 16px;}
+    .content{padding:18px;}
+    .tabbar{padding:10px 12px 0;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN SCREEN ================= -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-hero">
+      <div>
+        <span class="badge-tag">📌 Class Bulletin</span>
+        <h1>11 TECHPRO 2<br>ANNOUNCEMENTS</h1>
+        <p class="school">President Roxas National High School</p>
+        <p class="tagline">Every reminder pinned, every announcement posted, every classmate in the loop — your section's corkboard, online.</p>
+      </div>
+      <div class="hero-foot">SY 2026–2027 · Grade 11 TECHPRO 2</div>
+    </div>
+    <div class="login-form">
+      <div class="auth-tabs" style="display:flex; gap:6px; margin-bottom:8px;">
+        <button type="button" class="auth-tab-btn active" data-tab="login" onclick="switchAuthTab('login')">Log In</button>
+        <button type="button" class="auth-tab-btn" data-tab="signup" onclick="switchAuthTab('signup')">Create Account</button>
+      </div>
+
+      <!-- LOG IN -->
+      <div id="authTab-login">
+        <h2>Welcome back!</h2>
+        <p class="sub">Sign in to check today's board.</p>
+
+        <div class="form-row">
+          <label class="field-label">Username</label>
+          <input class="field" id="loginUsername" type="text" placeholder="e.g. juandelacruz" maxlength="30">
+        </div>
+        <div class="form-row">
+          <label class="field-label">Password</label>
+          <input class="field" id="loginPassword" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter') doLogin()">
+        </div>
+
+        <div class="login-error" id="loginError"></div>
+        <button class="primary-btn" onclick="doLogin()">Enter the Classroom →</button>
+      </div>
+
+      <!-- CREATE ACCOUNT -->
+      <div id="authTab-signup" style="display:none">
+        <h2>Join the section</h2>
+        <p class="sub">Set up your account.</p>
+
+        <div class="form-row">
+          <label class="field-label">Display name</label>
+          <input class="field" id="signupName" type="text" placeholder="e.g. Juan Dela Cruz" maxlength="40">
+        </div>
+        <div class="form-row">
+          <label class="field-label">Username</label>
+          <input class="field" id="signupUsername" type="text" placeholder="e.g. juandelacruz" maxlength="30">
+        </div>
+        <div class="form-row">
+          <label class="field-label">Password</label>
+          <input class="field" id="signupPassword" type="password" placeholder="At least 4 characters">
+        </div>
+        <div class="form-row">
+          <label class="field-label">Confirm password</label>
+          <input class="field" id="signupPassword2" type="password" placeholder="Re-type password">
+        </div>
+
+        <div class="form-row">
+          <label class="field-label">I am a</label>
+          <div class="role-toggle">
+            <button type="button" class="role-btn active" data-role="student" onclick="selectRole('student')">Student</button>
+            <button type="button" class="role-btn" data-role="admin" onclick="selectRole('admin')">Class Admin</button>
+          </div>
+        </div>
+
+        <div id="adminCodeWrap">
+          <label class="field-label">Admin code</label>
+          <input class="field" id="adminCodeInput" type="password" placeholder="Ask your adviser / class officer">
+          <p class="hint">Only officers and the adviser hold this code.</p>
+        </div>
+
+        <div class="login-error" id="signupError"></div>
+        <button class="primary-btn" onclick="doSignup()">Create Account →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MAIN APP ================= -->
+<div id="mainApp">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">11</div>
+      <div class="brand-text">
+        <h1>11 TECHPRO 2 ANNOUNCEMENTS</h1>
+        <p>President Roxas National High School</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="who">
+        <div class="name" id="whoName">—</div>
+        <div class="role" id="whoRole">student</div>
+      </div>
+      <div class="avatar-circle" id="whoAvatar" title="Edit profile" style="cursor:pointer" onclick="openProfileModal()">?</div>
+      <button class="ghost-btn" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.25); color:var(--white)" onclick="openProfileModal()">Profile</button>
+      <button class="logout-btn" onclick="doLogout()">Log out</button>
+    </div>
+  </div>
+
+  <div class="tabbar" id="tabbar">
+    <button class="tab-btn active" data-panel="announcements" onclick="showPanel('announcements')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-5v12L3 13z"/><path d="M11 13.5V19a2 2 0 002 2"/></svg>
+      Announcements
+    </button>
+    <button class="tab-btn" data-panel="reminders" onclick="showPanel('reminders')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5l3 2"/><circle cx="12" cy="13" r="8"/><path d="M9 2h6M12 2v2"/></svg>
+      Reminders
+    </button>
+    <button class="tab-btn" data-panel="chat" onclick="showPanel('chat')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 01-8.9 8.4 8.6 8.6 0 01-3.2-.6L3 21l1.7-5.1A8.4 8.4 0 013 11.5 8.5 8.5 0 0111.5 3 8.4 8.4 0 0121 11.5z"/></svg>
+      Chat
+    </button>
+    <button class="tab-btn" data-panel="gallery" onclick="showPanel('gallery')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      Gallery
+    </button>
+    <button class="tab-btn" data-panel="admin" id="adminTabBtn" style="display:none" onclick="showPanel('admin')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>
+      Admin
+    </button>
+  </div>
+
+  <div class="content">
+
+    <!-- ANNOUNCEMENTS -->
+    <section class="panel active" id="panel-announcements">
+      <div class="panel-head">
+        <div>
+          <h2>📣 Announcements</h2>
+          <div class="desc">Official word from your class officers &amp; adviser.</div>
+        </div>
+        <div class="panel-actions admin-only" style="display:none">
+          <button class="ghost-btn" onclick="openImportModal('announcements')">⬆ Import</button>
+          <button class="primary-btn" onclick="openAddModal('announcements')">+ New Announcement</button>
+        </div>
+      </div>
+      <div class="board-grid" id="announcementsGrid"></div>
+    </section>
+
+    <!-- REMINDERS -->
+    <section class="panel" id="panel-reminders">
+      <div class="panel-head">
+        <div>
+          <h2>⏰ Reminders</h2>
+          <div class="desc">Deadlines, requirements, and things not to forget.</div>
+        </div>
+        <div class="panel-actions admin-only" style="display:none">
+          <button class="ghost-btn" onclick="openImportModal('reminders')">⬆ Import</button>
+          <button class="primary-btn" onclick="openAddModal('reminders')">+ New Reminder</button>
+        </div>
+      </div>
+      <div class="board-grid" id="remindersGrid"></div>
+    </section>
+
+    <!-- CHAT -->
+    <section class="panel" id="panel-chat">
+      <div class="panel-head">
+        <div>
+          <h2>💬 Section Chat</h2>
+          <div class="desc">Talk to your blockmates in real time.</div>
+        </div>
+      </div>
+      <div class="chat-shell">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-row" id="chatInputRow" style="display:none">
+          <input class="field" id="chatInput" type="text" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter') sendChat()">
+          <button class="primary-btn" onclick="sendChat()">Send</button>
+        </div>
+        <div class="chat-readonly-note" id="chatReadonlyNote" style="display:none; padding:14px; text-align:center; font-size:12.5px; color:var(--ink-soft); background:var(--card); border-top:1px solid var(--paper-dark);">
+          🔒 Only your Class Admin can post here. You can read along in real time.
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="panel" id="panel-gallery">
+      <div class="panel-head">
+        <div>
+          <h2>🖼️ Class Gallery</h2>
+          <div class="desc">Photos from activities, projects, and section moments.</div>
+        </div>
+        <div class="panel-actions">
+          <button class="primary-btn" onclick="openAddPhotoModal()">+ Add Photo</button>
+        </div>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <!-- ADMIN -->
+    <section class="panel" id="panel-admin">
+      <div class="panel-head">
+        <div>
+          <h2>🔐 Admin Panel</h2>
+          <div class="desc">Manage the board. Only you and other admins see this tab.</div>
+        </div>
+      </div>
+      <div class="admin-grid">
+        <div class="admin-box">
+          <h3>📣 Announcements</h3>
+          <p class="hint" style="margin-bottom:10px">Post a new announcement or bulk-import several at once.</p>
+          <button class="primary-btn" style="margin-right:8px" onclick="openAddModal('announcements')">+ New Announcement</button>
+          <button class="ghost-btn" onclick="openImportModal('announcements')">⬆ Bulk Import</button>
+        </div>
+        <div class="admin-box">
+          <h3>⏰ Reminders</h3>
+          <p class="hint" style="margin-bottom:10px">Post a new reminder or bulk-import several at once.</p>
+          <button class="primary-btn" style="margin-right:8px" onclick="openAddModal('reminders')">+ New Reminder</button>
+          <button class="ghost-btn" onclick="openImportModal('reminders')">⬆ Bulk Import</button>
+        </div>
+        <div class="admin-box" style="grid-column:1/-1">
+          <h3>📊 Board stats</h3>
+          <p class="hint" id="statsLine">Loading…</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ CONSTANTS ============ */
+const ADMIN_CODE = "TECHPRO2-ADMIN";
+let currentUser = null; // {name, role}
+
+/* ============ STORAGE HELPERS ============ */
+async function loadShared(key, fallback){
+  try{
+    const r = await window.storage.get(key, true);
+    return r && r.value ? JSON.parse(r.value) : fallback;
+  }catch(e){ return fallback; }
+}
+async function saveShared(key, val){
+  try{ await window.storage.set(key, JSON.stringify(val), true); }
+  catch(e){ console.error('storage save failed', e); }
+}
+async function loadPersonal(key, fallback){
+  try{
+    const r = await window.storage.get(key, false);
+    return r && r.value ? JSON.parse(r.value) : fallback;
+  }catch(e){ return fallback; }
+}
+async function savePersonal(key, val){
+  try{ await window.storage.set(key, JSON.stringify(val), false); }
+  catch(e){ console.error('storage save failed', e); }
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function escapeHtml(str){
+  return (str||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ============ PASSWORD HASHING ============ */
+async function hashPassword(pw){
+  const enc = new TextEncoder().encode(pw);
+  const buf = await crypto.subtle.digest('SHA-256', enc);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+const AVATAR_COLORS = ['#F2B705','#D6493B','#2F9E44','#3B6EC9','#9B59B6','#E67E22'];
+function colorForName(name){
+  let h = 0;
+  for(let i=0;i<name.length;i++) h = name.charCodeAt(i) + ((h<<5)-h);
+  return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
+}
+
+/* ============ AUTH TABS ============ */
+function switchAuthTab(tab){
+  document.querySelectorAll('.auth-tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`.auth-tab-btn[data-tab="${tab}"]`).classList.add('active');
+  document.getElementById('authTab-login').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('authTab-signup').style.display = tab === 'signup' ? 'block' : 'none';
+}
+
+/* ============ LOGIN ============ */
+function selectRole(role){
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`.role-btn[data-role="${role}"]`).classList.add('active');
+  document.getElementById('adminCodeWrap').style.display = role === 'admin' ? 'block' : 'none';
+}
+
+async function doSignup(){
+  const errEl = document.getElementById('signupError');
+  errEl.textContent = '';
+  const name = document.getElementById('signupName').value.trim();
+  const username = document.getElementById('signupUsername').value.trim().toLowerCase();
+  const pw = document.getElementById('signupPassword').value;
+  const pw2 = document.getElementById('signupPassword2').value;
+  const role = document.querySelector('#authTab-signup .role-btn.active').dataset.role;
+
+  if(!name || !username || !pw){ errEl.textContent = 'Please fill in every field.'; return; }
+  if(!/^[a-z0-9_.]+$/.test(username)){ errEl.textContent = 'Username: letters, numbers, dots, underscores only.'; return; }
+  if(pw.length < 4){ errEl.textContent = 'Password must be at least 4 characters.'; return; }
+  if(pw !== pw2){ errEl.textContent = 'Passwords do not match.'; return; }
+  if(role === 'admin'){
+    const code = document.getElementById('adminCodeInput').value;
+    if(code !== ADMIN_CODE){ errEl.textContent = 'Incorrect admin code.'; return; }
+  }
+
+  const accounts = await loadShared('accounts', []);
+  if(accounts.some(a => a.username === username)){
+    errEl.textContent = 'That username is already taken.';
+    return;
+  }
+  const passHash = await hashPassword(pw);
+  const account = {
+    id: uid(),
+    name, username,
+    passHash,
+    role,
+    avatarColor: colorForName(name),
+    createdAt: Date.now()
+  };
+  accounts.push(account);
+  await saveShared('accounts', accounts);
+
+  currentUser = { id: account.id, name: account.name, username: account.username, role: account.role, avatarColor: account.avatarColor };
+  await savePersonal('session', { id: account.id });
+  showToast('Account created — welcome!');
+  enterApp();
+}
+
+async function doLogin(){
+  const errEl = document.getElementById('loginError');
+  errEl.textContent = '';
+  const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+  const pw = document.getElementById('loginPassword').value;
+  if(!username || !pw){ errEl.textContent = 'Please enter your username and password.'; return; }
+
+  const accounts = await loadShared('accounts', []);
+  const account = accounts.find(a => a.username === username);
+  if(!account){ errEl.textContent = 'No account with that username.'; return; }
+  const passHash = await hashPassword(pw);
+  if(passHash !== account.passHash){ errEl.textContent = 'Incorrect password.'; return; }
+
+  currentUser = { id: account.id, name: account.name, username: account.username, role: account.role, avatarColor: account.avatarColor };
+  await savePersonal('session', { id: account.id });
+  enterApp();
+}
+
+async function tryRestoreSession(){
+  const session = await loadPersonal('session', null);
+  if(session && session.id){
+    const accounts = await loadShared('accounts', []);
+    const account = accounts.find(a => a.id === session.id);
+    if(account){
+      currentUser = { id: account.id, name: account.name, username: account.username, role: account.role, avatarColor: account.avatarColor };
+      enterApp();
+    }
+  }
+}
+
+function doLogout(){
+  currentUser = null;
+  savePersonal('session', null);
+  if(chatPoll) clearInterval(chatPoll);
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginUsername').value = '';
+  document.getElementById('loginPassword').value = '';
+}
+
+/* ============ PROFILE ============ */
+function openProfileModal(){
+  document.getElementById('modalBox').innerHTML = `
+    <h3>👤 My Profile</h3>
+    <div class="form-row">
+      <label class="field-label">Display name</label>
+      <input class="field" id="p_name" value="${escapeHtml(currentUser.name)}" maxlength="40">
+    </div>
+    <div class="form-row">
+      <label class="field-label">Username</label>
+      <input class="field" id="p_username" value="${escapeHtml(currentUser.username)}" maxlength="30">
+    </div>
+    <div class="form-row">
+      <label class="field-label">Avatar color</label>
+      <div style="display:flex; gap:8px;">
+        ${AVATAR_COLORS.map(c => `<div onclick="document.getElementById('p_color').value='${c}'; document.querySelectorAll('.color-swatch').forEach(s=>s.style.outline='none'); event.currentTarget.style.outline='3px solid var(--navy)';" class="color-swatch" style="width:28px;height:28px;border-radius:50%;background:${c};cursor:pointer;${currentUser.avatarColor===c?'outline:3px solid var(--navy);':''}"></div>`).join('')}
+      </div>
+      <input type="hidden" id="p_color" value="${currentUser.avatarColor}">
+    </div>
+    <div class="form-row">
+      <label class="field-label">New password <span class="hint">(leave blank to keep current)</span></label>
+      <input class="field" id="p_pw1" type="password" placeholder="New password">
+    </div>
+    <div class="form-row">
+      <label class="field-label">Confirm new password</label>
+      <input class="field" id="p_pw2" type="password" placeholder="Confirm new password">
+    </div>
+    <div class="login-error" id="profileError"></div>
+    <div class="modal-close-row">
+      <button class="ghost-btn" onclick="closeModal()">Cancel</button>
+      <button class="primary-btn" onclick="submitProfile()">Save Changes</button>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+async function submitProfile(){
+  const errEl = document.getElementById('profileError');
+  errEl.textContent = '';
+  const newName = document.getElementById('p_name').value.trim();
+  const newUsername = document.getElementById('p_username').value.trim().toLowerCase();
+  const newColor = document.getElementById('p_color').value;
+  const pw1 = document.getElementById('p_pw1').value;
+  const pw2 = document.getElementById('p_pw2').value;
+
+  if(!newName || !newUsername){ errEl.textContent = 'Name and username cannot be empty.'; return; }
+  if(!/^[a-z0-9_.]+$/.test(newUsername)){ errEl.textContent = 'Username: letters, numbers, dots, underscores only.'; return; }
+  if(pw1 || pw2){
+    if(pw1.length < 4){ errEl.textContent = 'New password must be at least 4 characters.'; return; }
+    if(pw1 !== pw2){ errEl.textContent = 'New passwords do not match.'; return; }
+  }
+
+  const accounts = await loadShared('accounts', []);
+  const idx = accounts.findIndex(a => a.id === currentUser.id);
+  if(idx === -1){ errEl.textContent = 'Account not found.'; return; }
+
+  if(newUsername !== accounts[idx].username && accounts.some(a => a.username === newUsername)){
+    errEl.textContent = 'That username is already taken.';
+    return;
+  }
+
+  accounts[idx].name = newName;
+  accounts[idx].username = newUsername;
+  accounts[idx].avatarColor = newColor;
+  if(pw1){ accounts[idx].passHash = await hashPassword(pw1); }
+  await saveShared('accounts', accounts);
+
+  currentUser.name = newName;
+  currentUser.username = newUsername;
+  currentUser.avatarColor = newColor;
+  closeModal();
+  showToast('Profile updated!');
+  document.getElementById('whoName').textContent = currentUser.name;
+  document.getElementById('whoAvatar').textContent = currentUser.name.trim()[0].toUpperCase();
+  document.getElementById('whoAvatar').style.background = currentUser.avatarColor;
+}
+
+/* ============ APP SHELL ============ */
+let chatPoll = null;
+
+function enterApp(){
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'flex';
+  document.getElementById('whoName').textContent = currentUser.name;
+  document.getElementById('whoRole').textContent = currentUser.role === 'admin' ? 'Class Admin' : 'Student';
+  document.getElementById('whoAvatar').textContent = currentUser.name.trim()[0].toUpperCase();
+  document.getElementById('whoAvatar').style.background = currentUser.avatarColor || '#F2B705';
+
+  const isAdmin = currentUser.role === 'admin';
+  document.getElementById('adminTabBtn').style.display = isAdmin ? 'flex' : 'none';
+  document.querySelectorAll('.admin-only').forEach(el => el.style.display = isAdmin ? 'flex' : 'none');
+  document.getElementById('chatInputRow').style.display = isAdmin ? 'flex' : 'none';
+  document.getElementById('chatReadonlyNote').style.display = isAdmin ? 'none' : 'block';
+
+  renderAnnouncements();
+  renderReminders();
+  renderGallery();
+  renderChat();
+  if(isAdmin) renderStats();
+
+  if(chatPoll) clearInterval(chatPoll);
+  chatPoll = setInterval(()=>{ renderChat(); if(isAdmin) renderStats(); }, 4000);
+}
+
+function showPanel(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.querySelector(`.tab-btn[data-panel="${name}"]`).classList.add('active');
+}
+
+/* ============ ANNOUNCEMENTS ============ */
+async function renderAnnouncements(){
+  const list = await loadShared('announcements', []);
+  list.sort((a,b)=> (b.pinned - a.pinned) || (b.createdAt - a.createdAt));
+  const grid = document.getElementById('announcementsGrid');
+  if(list.length === 0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <span class="emoji">📭</span>
+      <h4>No announcements yet</h4>
+      <p>${currentUser.role==='admin' ? 'Post the first one from the button above.' : 'Check back soon — your officers will post here.'}</p>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = list.map(a => `
+    <div class="pin-card">
+      ${a.pinned ? '<div class="ribbon-pinned">PINNED</div>' : ''}
+      <h3>${escapeHtml(a.title)}</h3>
+      <p>${escapeHtml(a.content)}</p>
+      <div class="pin-meta">
+        <span>${escapeHtml(a.author || 'Adviser')}</span>
+        <span>${escapeHtml(a.date || '')}</span>
+      </div>
+      ${currentUser.role==='admin' ? `<div class="card-btn-row"><button class="danger-btn" onclick="deleteItem('announcements','${a.id}')">Delete</button></div>` : ''}
+    </div>
+  `).join('');
+}
+
+/* ============ REMINDERS ============ */
+async function renderReminders(){
+  const list = await loadShared('reminders', []);
+  list.sort((a,b)=> new Date(a.dueDate||0) - new Date(b.dueDate||0));
+  const grid = document.getElementById('remindersGrid');
+  if(list.length === 0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <span class="emoji">🗓️</span>
+      <h4>No reminders yet</h4>
+      <p>${currentUser.role==='admin' ? 'Add a deadline or requirement above.' : 'Nothing pinned right now — enjoy it while it lasts!'}</p>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = list.map(r => `
+    <div class="pin-card reminder">
+      <h3>${escapeHtml(r.title)}</h3>
+      <p>${escapeHtml(r.details)}</p>
+      <div class="pin-meta">
+        <span class="priority-tag priority-${r.priority || 'Medium'}">${escapeHtml(r.priority || 'Medium')}</span>
+        <span>Due: ${escapeHtml(r.dueDate || 'TBA')}</span>
+      </div>
+      ${currentUser.role==='admin' ? `<div class="card-btn-row"><button class="danger-btn" onclick="deleteItem('reminders','${r.id}')">Delete</button></div>` : ''}
+    </div>
+  `).join('');
+}
+
+async function deleteItem(key, id){
+  if(currentUser.role !== 'admin'){ showToast('Only the Class Admin can delete this.'); return; }
+  const list = await loadShared(key, []);
+  const next = list.filter(x => x.id !== id);
+  await saveShared(key, next);
+  if(key === 'announcements') renderAnnouncements();
+  if(key === 'reminders') renderReminders();
+  if(key === 'gallery') renderGallery();
+  showToast('Removed.');
+}
+
+/* ============ CHAT ============ */
+let lastChatCount = -1;
+async function renderChat(force){
+  const list = await loadShared('chat_messages', []);
+  if(!force && list.length === lastChatCount) return;
+  lastChatCount = list.length;
+  const wrap = document.getElementById('chatMessages');
+  const wasAtBottom = wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 40;
+  if(list.length === 0){
+    wrap.innerHTML = `<div class="empty-state"><span class="emoji">💬</span><h4>No messages yet</h4><p>Say hi to your blockmates!</p></div>`;
+    return;
+  }
+  wrap.innerHTML = list.map(m => {
+    const mine = m.name === currentUser.name;
+    return `<div class="chat-bubble ${mine?'me':''} ${m.role==='admin'?'admin-msg':''}">
+      <div class="who-line">${escapeHtml(m.name)}${m.role==='admin' ? ' · Admin' : ''}</div>
+      ${escapeHtml(m.text)}
+      <div class="time-line">${escapeHtml(m.time)}
+        ${currentUser.role==='admin' ? `<button class="danger-btn" style="margin-left:6px;padding:2px 8px" onclick="deleteChat('${m.id}')">${mine ? 'Unsend' : 'Delete'}</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  if(wasAtBottom || force) wrap.scrollTop = wrap.scrollHeight;
+}
+
+async function sendChat(){
+  if(currentUser.role !== 'admin'){ showToast('Only the Class Admin can post in chat.'); return; }
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text) return;
+  const list = await loadShared('chat_messages', []);
+  list.push({
+    id: uid(),
+    name: currentUser.name,
+    role: currentUser.role,
+    text,
+    time: new Date().toLocaleString()
+  });
+  if(list.length > 300) list.shift();
+  await saveShared('chat_messages', list);
+  input.value = '';
+  lastChatCount = -1;
+  renderChat(true);
+}
+
+async function deleteChat(id){
+  if(currentUser.role !== 'admin'){ showToast('Only the Class Admin can remove messages.'); return; }
+  const list = await loadShared('chat_messages', []);
+  await saveShared('chat_messages', list.filter(m => m.id !== id));
+  lastChatCount = -1;
+  renderChat(true);
+}
+
+/* ============ GALLERY ============ */
+async function renderGallery(){
+  const list = await loadShared('gallery', []);
+  const grid = document.getElementById('galleryGrid');
+  if(list.length === 0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><span class="emoji">🖼️</span><h4>No photos yet</h4><p>Add the first class photo!</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.slice().reverse().map(g => `
+    <div class="gallery-card">
+      <img src="${escapeHtml(g.url)}" alt="${escapeHtml(g.caption)}" onerror="this.src='https://placehold.co/400x300/1B2A4A/F2B705?text=Image+not+found'">
+      <div class="cap">
+        ${escapeHtml(g.caption || 'Untitled')}
+        <span class="by">by ${escapeHtml(g.addedBy)} ${currentUser.role==='admin' ? `· <a href="#" onclick="deleteItem('gallery','${g.id}'); return false;" style="color:var(--red)">delete</a>` : ''}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ============ ADMIN STATS ============ */
+async function renderStats(){
+  const [ann, rem, chat, gal] = await Promise.all([
+    loadShared('announcements', []),
+    loadShared('reminders', []),
+    loadShared('chat_messages', []),
+    loadShared('gallery', [])
+  ]);
+  document.getElementById('statsLine').textContent =
+    `${ann.length} announcement(s) · ${rem.length} reminder(s) · ${chat.length} chat message(s) · ${gal.length} photo(s).`;
+}
+
+/* ============ MODALS ============ */
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('show');
+  document.getElementById('modalBox').innerHTML = '';
+}
+
+function openAddModal(type){
+  const isAnn = type === 'announcements';
+  document.getElementById('modalBox').innerHTML = `
+    <h3>${isAnn ? '📣 New Announcement' : '⏰ New Reminder'}</h3>
+    <div class="form-row">
+      <label class="field-label">Title</label>
+      <input class="field" id="m_title" placeholder="${isAnn ? 'e.g. Flag Ceremony Reminder' : 'e.g. Submit Project Proposal'}">
+    </div>
+    <div class="form-row">
+      <label class="field-label">${isAnn ? 'Message' : 'Details'}</label>
+      <textarea class="field" id="m_body" placeholder="Write the full message here…"></textarea>
+    </div>
+    ${isAnn ? `
+    <div class="form-row">
+      <label class="field-label"><input type="checkbox" id="m_pinned"> Pin this announcement to the top</label>
+    </div>` : `
+    <div class="form-row">
+      <label class="field-label">Due date</label>
+      <input class="field" type="date" id="m_due">
+    </div>
+    <div class="form-row">
+      <label class="field-label">Priority</label>
+      <select class="field" id="m_priority">
+        <option value="High">High</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Low">Low</option>
+      </select>
+    </div>`}
+    <div class="modal-close-row">
+      <button class="ghost-btn" onclick="closeModal()">Cancel</button>
+      <button class="primary-btn" onclick="submitAddModal('${type}')">${isAnn ? 'Post Announcement' : 'Add Reminder'}</button>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+async function submitAddModal(type){
+  if(currentUser.role !== 'admin'){ showToast('Only the Class Admin can post this.'); closeModal(); return; }
+  const title = document.getElementById('m_title').value.trim();
+  const body = document.getElementById('m_body').value.trim();
+  if(!title || !body){ showToast('Please fill in all fields.'); return; }
+
+  const list = await loadShared(type, []);
+  if(type === 'announcements'){
+    list.push({
+      id: uid(),
+      title, content: body,
+      pinned: document.getElementById('m_pinned').checked,
+      author: currentUser.name,
+      date: new Date().toLocaleDateString(),
+      createdAt: Date.now()
+    });
+  } else {
+    list.push({
+      id: uid(),
+      title, details: body,
+      dueDate: document.getElementById('m_due').value,
+      priority: document.getElementById('m_priority').value,
+      author: currentUser.name,
+      createdAt: Date.now()
+    });
+  }
+  await saveShared(type, list);
+  closeModal();
+  showToast(type === 'announcements' ? 'Announcement posted!' : 'Reminder added!');
+  if(type === 'announcements') renderAnnouncements(); else renderReminders();
+  renderStats();
+}
+
+function openImportModal(type){
+  const isAnn = type === 'announcements';
+  const example = isAnn
+    ? `[\n  {"title": "No Classes Friday", "content": "Suspended due to weather.", "pinned": true}\n]`
+    : `[\n  {"title": "Bring ID", "details": "Required for the field trip.", "dueDate": "2026-07-15", "priority": "High"}\n]`;
+  document.getElementById('modalBox').innerHTML = `
+    <h3>⬆ Bulk Import ${isAnn ? 'Announcements' : 'Reminders'}</h3>
+    <p class="hint" style="margin-bottom:8px">Paste a JSON array in this format:</p>
+    <textarea class="field" id="m_import" style="min-height:140px" placeholder='${escapeHtml(example)}'></textarea>
+    <div class="modal-close-row">
+      <button class="ghost-btn" onclick="closeModal()">Cancel</button>
+      <button class="primary-btn" onclick="submitImport('${type}')">Import</button>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+async function submitImport(type){
+  if(currentUser.role !== 'admin'){ showToast('Only the Class Admin can import.'); closeModal(); return; }
+  const raw = document.getElementById('m_import').value.trim();
+  let parsed;
+  try{ parsed = JSON.parse(raw); }
+  catch(e){ showToast('That is not valid JSON.'); return; }
+  if(!Array.isArray(parsed)){ showToast('Expected a JSON array.'); return; }
+
+  const list = await loadShared(type, []);
+  const isAnn = type === 'announcements';
+  parsed.forEach(item => {
+    if(isAnn){
+      if(!item.title || !item.content) return;
+      list.push({
+        id: uid(), title: item.title, content: item.content,
+        pinned: !!item.pinned, author: currentUser.name,
+        date: new Date().toLocaleDateString(), createdAt: Date.now()
+      });
+    } else {
+      if(!item.title || !item.details) return;
+      list.push({
+        id: uid(), title: item.title, details: item.details,
+        dueDate: item.dueDate || '', priority: item.priority || 'Medium',
+        author: currentUser.name, createdAt: Date.now()
+      });
+    }
+  });
+  await saveShared(type, list);
+  closeModal();
+  showToast('Import complete!');
+  if(isAnn) renderAnnouncements(); else renderReminders();
+  renderStats();
+}
+
+function openAddPhotoModal(){
+  document.getElementById('modalBox').innerHTML = `
+    <h3>🖼️ Add a Photo</h3>
+    <div class="form-row">
+      <label class="field-label">Image URL</label>
+      <input class="field" id="m_photo_url" placeholder="https://example.com/photo.jpg">
+    </div>
+    <div class="form-row">
+      <label class="field-label">Caption</label>
+      <input class="field" id="m_photo_cap" placeholder="e.g. Foundation Day rehearsal">
+    </div>
+    <div class="modal-close-row">
+      <button class="ghost-btn" onclick="closeModal()">Cancel</button>
+      <button class="primary-btn" onclick="submitPhoto()">Add Photo</button>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+async function submitPhoto(){
+  const url = document.getElementById('m_photo_url').value.trim();
+  const cap = document.getElementById('m_photo_cap').value.trim();
+  if(!url){ showToast('Please paste an image URL.'); return; }
+  const list = await loadShared('gallery', []);
+  list.push({ id: uid(), url, caption: cap, addedBy: currentUser.name });
+  await saveShared('gallery', list);
+  closeModal();
+  showToast('Photo added!');
+  renderGallery();
+  renderStats();
+}
+
+document.getElementById('modalOverlay').addEventListener('click', (e)=>{
+  if(e.target.id === 'modalOverlay') closeModal();
+});
+
+/* ============ INIT ============ */
+tryRestoreSession();
+</script>
+</body>
+</html>
