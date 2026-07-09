@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>11 TECHPRO 2 ANNOUNCEMENTS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -20,8 +20,8 @@
     --red-soft:#F7DCD8;
     --green:#2F9E44;
     --green-soft:#DCF0E2;
-    --ink:#1F2430;
-    --ink-soft:#63697A;
+    --grey-soft:#E7E7E7;
+    --grey:#7A7A7A;
     --white:#FFFFFF;
     --radius:16px;
     --shadow:0 10px 28px rgba(16,28,51,0.14);
@@ -30,19 +30,22 @@
     --font-body:'Inter', system-ui, sans-serif;
     --font-mono:'Space Mono', monospace;
   }
-  *{box-sizing:border-box;}
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;}
   body{
     font-family:var(--font-body);
-    color:var(--ink);
+    color:var(--ink, #1F2430);
+    color:#1F2430;
     background-color:var(--paper);
     background-image:radial-gradient(circle, rgba(27,42,74,0.06) 1px, transparent 1px);
     background-size:16px 16px;
     min-height:100vh;
+    font-size:15px;
+    -webkit-text-size-adjust:100%;
   }
   ::selection{background:var(--gold-soft);}
-  button{font-family:inherit;cursor:pointer;}
-  input,textarea,select{font-family:inherit;}
+  button{font-family:inherit;cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  input,textarea,select{font-family:inherit; font-size:16px;}
   a{color:inherit;}
   :focus-visible{outline:3px solid var(--gold); outline-offset:2px;}
 
@@ -55,6 +58,25 @@
     padding:24px;
   }
   #mainApp{display:none; min-height:100vh; flex-direction:column;}
+  .status-screen{
+    display:none;
+    min-height:100vh;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .status-card{
+    max-width:440px;
+    width:100%;
+    background:var(--card);
+    border-radius:22px;
+    box-shadow:var(--shadow);
+    padding:40px 32px;
+    text-align:center;
+  }
+  .status-card .big-emoji{font-size:52px; display:block; margin-bottom:14px;}
+  .status-card h2{font-family:var(--font-display); color:var(--navy); font-size:24px; margin:0 0 10px;}
+  .status-card p{font-size:14.5px; line-height:1.6; color:#63697A; margin:0 0 22px;}
 
   /* ---------- Login card ---------- */
   .login-wrap{
@@ -151,7 +173,7 @@
   }
   .login-form .sub{
     font-size:13px;
-    color:var(--ink-soft);
+    color:#63697A;
     margin-bottom:10px;
   }
   .field-label{
@@ -159,7 +181,7 @@
     font-weight:700;
     text-transform:uppercase;
     letter-spacing:0.05em;
-    color:var(--ink-soft);
+    color:#63697A;
     margin-bottom:4px;
     display:block;
   }
@@ -169,25 +191,27 @@
     border-radius:10px;
     border:2px solid var(--paper-dark);
     background:var(--white);
-    font-size:14px;
-    color:var(--ink);
+    font-size:15px;
+    color:#1F2430;
     transition:border-color .15s ease;
   }
   .field:focus{border-color:var(--navy);}
+  input[type="file"].field{padding:10px 12px; font-size:13px;}
   .role-toggle{
     display:flex;
     gap:8px;
   }
   .role-btn{
     flex:1;
-    padding:10px;
+    padding:12px 10px;
     border-radius:10px;
     border:2px solid var(--paper-dark);
     background:var(--white);
     font-weight:700;
-    font-size:13px;
-    color:var(--ink-soft);
+    font-size:13.5px;
+    color:#63697A;
     transition:all .15s ease;
+    min-height:44px;
   }
   .role-btn.active{
     border-color:var(--navy);
@@ -202,51 +226,76 @@
     padding:13px 18px;
     border-radius:10px;
     font-weight:800;
-    font-size:14px;
+    font-size:14.5px;
     letter-spacing:0.02em;
     box-shadow:0 6px 14px rgba(242,183,5,0.35);
     transition:transform .12s ease, box-shadow .12s ease;
+    min-height:46px;
   }
   .primary-btn:hover{transform:translateY(-1px); box-shadow:0 8px 18px rgba(242,183,5,0.45);}
   .primary-btn:active{transform:translateY(0);}
+  .primary-btn:disabled{opacity:0.55; cursor:not-allowed; transform:none;}
   .ghost-btn{
     background:transparent;
     border:2px solid var(--paper-dark);
-    color:var(--ink);
-    padding:10px 16px;
+    color:#1F2430;
+    padding:11px 16px;
     border-radius:10px;
     font-weight:700;
-    font-size:13px;
+    font-size:13.5px;
+    min-height:44px;
   }
   .ghost-btn:hover{border-color:var(--navy);}
   .danger-btn{
     background:var(--red-soft);
     color:var(--red);
     border:none;
-    padding:7px 12px;
+    padding:9px 13px;
     border-radius:8px;
     font-weight:700;
-    font-size:12px;
+    font-size:12.5px;
+    min-height:38px;
+  }
+  .warn-btn{
+    background:var(--gold-soft);
+    color:#8a6400;
+    border:none;
+    padding:9px 13px;
+    border-radius:8px;
+    font-weight:700;
+    font-size:12.5px;
+    min-height:38px;
+  }
+  .ok-btn{
+    background:var(--green-soft);
+    color:var(--green);
+    border:none;
+    padding:9px 13px;
+    border-radius:8px;
+    font-weight:700;
+    font-size:12.5px;
+    min-height:38px;
   }
   .login-error{
-    font-size:12px;
+    font-size:12.5px;
     color:var(--red);
     font-weight:600;
     min-height:16px;
   }
   .hint{
-    font-size:11px;
-    color:var(--ink-soft);
+    font-size:11.5px;
+    color:#63697A;
   }
   .auth-tab-btn{
     flex:1;
     background:transparent;
     border:none;
     border-bottom:3px solid var(--paper-dark);
-    padding:8px 4px 10px;
+    padding:10px 4px 12px;
     font-weight:700;
-    font-size:13.5px;
-    color:var(--ink-soft);
+    font-size:14px;
+    color:#63697A;
+    min-height:44px;
   }
   .auth-tab-btn.active{
     color:var(--navy);
@@ -263,11 +312,13 @@
     justify-content:space-between;
     box-shadow:0 4px 16px rgba(16,28,51,0.2);
     position:sticky; top:0; z-index:20;
+    gap:10px;
   }
   .brand{
     display:flex;
     align-items:center;
     gap:12px;
+    min-width:0;
   }
   .brand-mark{
     width:44px;height:44px;
@@ -280,22 +331,30 @@
     font-size:15px;
     flex-shrink:0;
   }
+  .brand-text{min-width:0;}
   .brand-text h1{
     font-family:var(--font-display);
     font-size:17px;
     margin:0;
     letter-spacing:0.01em;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
   }
   .brand-text p{
     margin:1px 0 0;
     font-size:11.5px;
     color:var(--gold-soft);
     font-weight:600;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
   }
   .topbar-right{
     display:flex;
     align-items:center;
     gap:14px;
+    flex-shrink:0;
   }
   .who{
     text-align:right;
@@ -325,6 +384,7 @@
     border-radius:8px;
     font-size:12px;
     font-weight:700;
+    min-height:38px;
   }
   .logout-btn:hover{background:rgba(255,255,255,0.18);}
 
@@ -341,7 +401,7 @@
     align-items:center;
     gap:8px;
     background:var(--paper-dark);
-    color:var(--ink-soft);
+    color:#63697A;
     border:none;
     padding:11px 20px;
     font-weight:700;
@@ -351,6 +411,7 @@
     transition:all .15s ease;
     position:relative;
     top:2px;
+    min-height:44px;
   }
   .tab-btn svg{width:16px;height:16px;flex-shrink:0;}
   .tab-btn.active{
@@ -359,6 +420,15 @@
     box-shadow:0 -3px 0 var(--gold) inset;
   }
   .tab-btn:not(.active):hover{background:#e2dac2;}
+  .tab-count{
+    background:var(--red);
+    color:#fff;
+    font-size:10px;
+    font-weight:800;
+    padding:1px 6px;
+    border-radius:999px;
+    line-height:1.4;
+  }
 
   /* ---------- Content area ---------- */
   .content{
@@ -381,13 +451,13 @@
   }
   .panel-head h2{
     font-family:var(--font-display);
-    font-size:24px;
+    font-size:25px;
     margin:0 0 4px;
     color:var(--navy);
   }
   .panel-head .desc{
-    font-size:13px;
-    color:var(--ink-soft);
+    font-size:13.5px;
+    color:#63697A;
   }
   .panel-actions{display:flex; gap:8px; flex-wrap:wrap;}
 
@@ -402,7 +472,7 @@
     background:var(--card);
     border-radius:12px;
     box-shadow:var(--shadow-sm);
-    padding:20px 18px 16px;
+    padding:22px 18px 16px;
     position:relative;
     border:1px solid rgba(27,42,74,0.06);
   }
@@ -435,15 +505,29 @@
   }
   .pin-card h3{
     font-family:var(--font-display);
-    font-size:16.5px;
-    margin:6px 0 8px;
-    color:var(--navy);
+    font-size:26px;
+    font-weight:800;
+    margin:6px 0 14px;
+    color:var(--navy-deep);
     padding-right:10px;
+    line-height:1.18;
+    letter-spacing:0.01em;
+  }
+  .pin-card h3 .hl{
+    background:linear-gradient(180deg, transparent 58%, var(--gold-soft) 58%);
+    padding:0 4px;
+    border-radius:4px;
+    box-decoration-break:clone;
+    -webkit-box-decoration-break:clone;
+  }
+  .pin-card.reminder h3 .hl{
+    background:linear-gradient(180deg, transparent 58%, #FBD9D4 58%);
   }
   .pin-card p{
-    font-size:13.5px;
-    line-height:1.55;
-    color:var(--ink);
+    font-size:16px;
+    font-weight:500;
+    line-height:1.7;
+    color:#333A47;
     margin:0 0 14px;
     white-space:pre-wrap;
   }
@@ -453,14 +537,16 @@
     align-items:center;
     font-family:var(--font-mono);
     font-size:10.5px;
-    color:var(--ink-soft);
+    color:#63697A;
     border-top:1px dashed var(--paper-dark);
     padding-top:10px;
+    flex-wrap:wrap;
+    gap:6px;
   }
   .priority-tag{
-    font-size:10px;
+    font-size:10.5px;
     font-weight:800;
-    padding:3px 9px;
+    padding:4px 10px;
     border-radius:999px;
     text-transform:uppercase;
     letter-spacing:0.03em;
@@ -468,12 +554,12 @@
   .priority-High{background:var(--red-soft); color:var(--red);}
   .priority-Medium{background:var(--gold-soft); color:#8a6400;}
   .priority-Low{background:var(--green-soft); color:var(--green);}
-  .card-btn-row{display:flex; gap:6px; margin-top:10px;}
+  .card-btn-row{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;}
 
   .empty-state{
     text-align:center;
     padding:60px 20px;
-    color:var(--ink-soft);
+    color:#63697A;
   }
   .empty-state .emoji{font-size:40px; display:block; margin-bottom:10px;}
   .empty-state h4{font-family:var(--font-display); color:var(--navy); margin:0 0 6px; font-size:17px;}
@@ -496,13 +582,14 @@
     display:flex;
     flex-direction:column;
     gap:10px;
+    -webkit-overflow-scrolling:touch;
   }
   .chat-bubble{
-    max-width:70%;
+    max-width:78%;
     padding:10px 14px;
     border-radius:14px;
-    font-size:13.5px;
-    line-height:1.4;
+    font-size:14px;
+    line-height:1.45;
     position:relative;
     background:var(--card);
     box-shadow:var(--shadow-sm);
@@ -572,9 +659,27 @@
   .gallery-card .cap .by{
     font-family:var(--font-mono);
     font-size:10px;
-    color:var(--ink-soft);
+    color:#63697A;
     display:block;
     margin-top:4px;
+  }
+  .upload-progress{
+    height:8px;
+    background:var(--paper-dark);
+    border-radius:999px;
+    overflow:hidden;
+    margin-top:8px;
+    display:none;
+  }
+  .upload-progress .bar{
+    height:100%;
+    width:0%;
+    background:var(--gold);
+    transition:width .15s ease;
+  }
+  #photoPreviewWrap img, #avatarPreviewWrap img{
+    max-width:160px; max-height:160px; border-radius:12px; object-fit:cover;
+    box-shadow:var(--shadow-sm);
   }
 
   /* ---------- Admin panel ---------- */
@@ -598,6 +703,51 @@
   }
   .form-row{margin-bottom:12px;}
   textarea.field{resize:vertical; min-height:70px; font-family:var(--font-mono); font-size:12.5px;}
+
+  /* ---------- Accounts panel ---------- */
+  .acct-filters{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+  .acct-filter-btn{
+    background:var(--paper-dark);
+    border:none;
+    padding:8px 14px;
+    border-radius:999px;
+    font-size:12.5px;
+    font-weight:700;
+    color:#63697A;
+    min-height:38px;
+  }
+  .acct-filter-btn.active{background:var(--navy); color:#fff;}
+  .acct-list{display:flex; flex-direction:column; gap:12px;}
+  .acct-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    background:var(--paper);
+    border:1px solid var(--paper-dark);
+    border-radius:12px;
+    padding:14px 16px;
+    flex-wrap:wrap;
+  }
+  .acct-avatar{
+    width:42px;height:42px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800; color:#fff; font-size:15px; flex-shrink:0;
+    background-size:cover; background-position:center;
+  }
+  .acct-info{flex:1; min-width:160px;}
+  .acct-info .nm{font-weight:800; font-size:14.5px; color:var(--navy);}
+  .acct-info .un{font-family:var(--font-mono); font-size:11.5px; color:#63697A;}
+  .acct-info .dt{font-family:var(--font-mono); font-size:10.5px; color:#8a8f9c; margin-top:2px;}
+  .status-badge{
+    font-size:10.5px; font-weight:800; padding:4px 10px; border-radius:999px;
+    text-transform:uppercase; letter-spacing:0.03em;
+  }
+  .status-pending{background:var(--gold-soft); color:#8a6400;}
+  .status-active{background:var(--green-soft); color:var(--green);}
+  .status-suspended{background:var(--red-soft); color:var(--red);}
+  .status-declined{background:var(--grey-soft); color:var(--grey);}
+  .acct-actions{display:flex; gap:6px; flex-wrap:wrap;}
+  .muted-pill{font-size:10px; font-weight:800; color:#8a6400; background:var(--gold-soft); padding:2px 8px; border-radius:999px; margin-left:6px;}
 
   /* ---------- Modal ---------- */
   .modal-overlay{
@@ -623,13 +773,13 @@
     font-family:var(--font-display);
     color:var(--navy);
     margin:0 0 14px;
-    font-size:18px;
+    font-size:18.5px;
   }
   .ann-view-eyebrow{
     font-family:var(--font-mono);
     font-size:11px;
     letter-spacing:0.08em;
-    color:var(--ink-soft);
+    color:#63697A;
     margin-bottom:8px;
   }
   .ann-view-pin{
@@ -646,7 +796,7 @@
   }
   .ann-view-title{
     font-family:var(--font-display);
-    font-size:24px;
+    font-size:26px;
     color:var(--navy);
     margin:0 0 10px;
     line-height:1.2;
@@ -656,17 +806,18 @@
     gap:16px;
     font-family:var(--font-mono);
     font-size:11.5px;
-    color:var(--ink-soft);
+    color:#63697A;
     border-bottom:1px dashed var(--paper-dark);
     padding-bottom:14px;
     margin-bottom:16px;
+    flex-wrap:wrap;
   }
   .ann-view-body{
-    font-size:14.5px;
+    font-size:15px;
     line-height:1.75;
-    color:var(--ink);
+    color:#1F2430;
   }
-  .modal-close-row{display:flex; justify-content:flex-end; gap:8px; margin-top:16px;}
+  .modal-close-row{display:flex; justify-content:flex-end; gap:8px; margin-top:16px; flex-wrap:wrap;}
 
   .toast{
     position:fixed;
@@ -683,16 +834,69 @@
     pointer-events:none;
     transition:all .25s ease;
     z-index:200;
+    max-width:88vw;
+    text-align:center;
   }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
 
+  /* ================= MOBILE COMFY ================= */
   @media (max-width:760px){
     .login-wrap{flex-direction:column;}
     .login-hero{padding:32px 26px;}
     .admin-grid{grid-template-columns:1fr;}
-    .topbar{padding:12px 16px;}
-    .content{padding:18px;}
-    .tabbar{padding:10px 12px 0;}
+    .content{padding:18px 16px 100px;}
+    .panel-head h2{font-size:22px;}
+    .board-grid{grid-template-columns:1fr; gap:18px;}
+    .pin-card{transform:none !important;}
+    .gallery-grid{grid-template-columns:repeat(2,1fr); gap:12px;}
+    .chat-shell{height:calc(100vh - 260px); min-height:360px;}
+    .acct-row{padding:12px;}
+    .acct-actions{width:100%; justify-content:flex-start;}
+
+    .topbar{padding:10px 14px;}
+    .brand-mark{width:38px;height:38px; font-size:13px;}
+    .brand-text h1{font-size:14px; max-width:150px;}
+    .brand-text p{display:none;}
+    .who{display:none;}
+    .logout-btn{padding:8px 10px; font-size:11px;}
+    .avatar-circle{width:32px;height:32px; font-size:12px;}
+    #syncBadge span#syncLabel{display:none;}
+
+    /* Bottom tab bar for thumb-friendly navigation */
+    .tabbar{
+      position:fixed; left:0; right:0; bottom:0; top:auto;
+      z-index:30;
+      background:var(--navy-deep);
+      padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+      justify-content:space-around;
+      gap:2px;
+      box-shadow:0 -6px 18px rgba(0,0,0,0.25);
+      overflow-x:visible;
+    }
+    .tab-btn{
+      flex-direction:column;
+      gap:3px;
+      font-size:10px;
+      padding:7px 4px;
+      border-radius:12px;
+      background:transparent;
+      color:rgba(255,255,255,0.55);
+      flex:1;
+      min-width:0;
+      top:0;
+    }
+    .tab-btn.active{background:rgba(242,183,5,0.16); color:var(--gold); box-shadow:none;}
+    .tab-btn svg{width:20px;height:20px;}
+    .tab-count{position:absolute; top:2px; right:10px;}
+
+    .modal-box{padding:20px; border-radius:14px; max-height:92vh;}
+    .ann-view-title{font-size:21px;}
+    .pin-card h3{font-size:21px;}
+    .pin-card p{font-size:15px;}
+  }
+  @media (max-width:400px){
+    .gallery-grid{grid-template-columns:1fr 1fr;}
+    body{font-size:14.5px;}
   }
   @media (prefers-reduced-motion: reduce){
     *{animation:none !important; transition:none !important;}
@@ -702,6 +906,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 </head>
 <body>
 
@@ -730,11 +935,11 @@
 
         <div class="form-row">
           <label class="field-label">Username</label>
-          <input class="field" id="loginUsername" type="text" placeholder="e.g. juandelacruz" maxlength="30">
+          <input class="field" id="loginUsername" type="text" placeholder="e.g. juandelacruz" maxlength="30" autocapitalize="none" autocomplete="username">
         </div>
         <div class="form-row">
           <label class="field-label">Password</label>
-          <input class="field" id="loginPassword" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter') doLogin()">
+          <input class="field" id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()">
         </div>
 
         <div class="login-error" id="loginError"></div>
@@ -744,7 +949,7 @@
       <!-- CREATE ACCOUNT -->
       <div id="authTab-signup" style="display:none">
         <h2>Join the section</h2>
-        <p class="sub">Set up your account.</p>
+        <p class="sub">Set up your account. New student accounts need a quick admin approval before they can enter.</p>
 
         <div class="form-row">
           <label class="field-label">Display name</label>
@@ -753,7 +958,7 @@
         </div>
         <div class="form-row">
           <label class="field-label">Username</label>
-          <input class="field" id="signupUsername" type="text" placeholder="e.g. juandelacruz" maxlength="30">
+          <input class="field" id="signupUsername" type="text" placeholder="e.g. juandelacruz" maxlength="30" autocapitalize="none">
         </div>
         <div class="form-row">
           <label class="field-label">Password</label>
@@ -775,13 +980,41 @@
         <div id="adminCodeWrap">
           <label class="field-label">Admin code</label>
           <input class="field" id="adminCodeInput" type="password" placeholder="Ask your adviser / class officer">
-          <p class="hint">Only officers and the adviser hold this code.</p>
+          <p class="hint">Only officers and the adviser hold this code. Admin accounts skip the approval queue.</p>
         </div>
 
         <div class="login-error" id="signupError"></div>
-        <button class="primary-btn" onclick="doSignup()">Create Account →</button>
+        <button class="primary-btn" id="signupBtn" onclick="doSignup()">Create Account →</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- ================= PENDING / SUSPENDED / DECLINED SCREENS ================= -->
+<div class="status-screen" id="pendingScreen">
+  <div class="status-card">
+    <span class="big-emoji">⏳</span>
+    <h2>Waiting for admin approval</h2>
+    <p>Your account has been created but hasn't been approved yet. Your Class Admin needs to review it before you can enter the classroom board. This page will update automatically once you're approved.</p>
+    <button class="ghost-btn" onclick="doLogout()">Log out</button>
+  </div>
+</div>
+
+<div class="status-screen" id="suspendedScreen">
+  <div class="status-card">
+    <span class="big-emoji">🚫</span>
+    <h2>Account suspended</h2>
+    <p>Your access has been suspended by your Class Admin. If you think this is a mistake, please reach out to your adviser or class officer directly.</p>
+    <button class="ghost-btn" onclick="doLogout()">Log out</button>
+  </div>
+</div>
+
+<div class="status-screen" id="declinedScreen">
+  <div class="status-card">
+    <span class="big-emoji">✋</span>
+    <h2>Account request declined</h2>
+    <p>Your Class Admin declined this account request. If you believe this was a mistake, please talk to your adviser or class officer.</p>
+    <button class="ghost-btn" onclick="doLogout()">Log out</button>
   </div>
 </div>
 
@@ -826,6 +1059,11 @@
     <button class="tab-btn" data-panel="gallery" onclick="showPanel('gallery')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
       Gallery
+    </button>
+    <button class="tab-btn" data-panel="accounts" id="accountsTabBtn" style="display:none" onclick="showPanel('accounts')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      Accounts
+      <span class="tab-count" id="accountsPendingBadge" style="display:none">0</span>
     </button>
     <button class="tab-btn" data-panel="admin" id="adminTabBtn" style="display:none" onclick="showPanel('admin')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>
@@ -879,8 +1117,8 @@
           <input class="field" id="chatInput" type="text" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter') sendChat()">
           <button class="primary-btn" onclick="sendChat()">Send</button>
         </div>
-        <div class="chat-readonly-note" id="chatReadonlyNote" style="display:none; padding:14px; text-align:center; font-size:12.5px; color:var(--ink-soft); background:var(--card); border-top:1px solid var(--paper-dark);">
-          🔒 Only your Class Admin can post here. You can read along in real time.
+        <div class="chat-readonly-note" id="chatReadonlyNote" style="display:none; padding:14px; text-align:center; font-size:12.5px; color:#63697A; background:var(--card); border-top:1px solid var(--paper-dark);">
+          🔒 You've been muted by your Class Admin. You can still read the chat.
         </div>
       </div>
     </section>
@@ -897,6 +1135,24 @@
         </div>
       </div>
       <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <!-- ACCOUNTS (admin only) -->
+    <section class="panel" id="panel-accounts">
+      <div class="panel-head">
+        <div>
+          <h2>👥 Accounts</h2>
+          <div class="desc">Approve new sign-ups, and mute, suspend, or delete existing accounts.</div>
+        </div>
+      </div>
+      <div class="acct-filters" id="acctFilters">
+        <button class="acct-filter-btn active" data-filter="all" onclick="setAcctFilter('all')">All</button>
+        <button class="acct-filter-btn" data-filter="pending" onclick="setAcctFilter('pending')">Pending</button>
+        <button class="acct-filter-btn" data-filter="active" onclick="setAcctFilter('active')">Active</button>
+        <button class="acct-filter-btn" data-filter="suspended" onclick="setAcctFilter('suspended')">Suspended</button>
+        <button class="acct-filter-btn" data-filter="declined" onclick="setAcctFilter('declined')">Declined</button>
+      </div>
+      <div class="acct-list" id="acctList"></div>
     </section>
 
     <!-- ADMIN -->
@@ -919,6 +1175,11 @@
           <p class="hint" style="margin-bottom:10px">Post a new reminder or bulk-import several at once.</p>
           <button class="primary-btn" style="margin-right:8px" onclick="openAddModal('reminders')">+ New Reminder</button>
           <button class="ghost-btn" onclick="openImportModal('reminders')">⬆ Bulk Import</button>
+        </div>
+        <div class="admin-box" style="grid-column:1/-1">
+          <h3>👥 Accounts</h3>
+          <p class="hint" style="margin-bottom:10px" id="adminAcctSummary">Loading…</p>
+          <button class="primary-btn" onclick="showPanel('accounts')">Go to Accounts →</button>
         </div>
         <div class="admin-box" style="grid-column:1/-1">
           <h3>📊 Board stats</h3>
@@ -946,9 +1207,18 @@
      1. Create a free project at https://console.firebase.google.com
      2. Build > Authentication > Sign-in method > enable "Email/Password"
      3. Build > Firestore Database > Create database
-     4. Project settings > General > Your apps > Web app > copy the config
-     5. Paste it into firebaseConfig below
-     6. Firestore Database > Rules > paste the rules from SETUP.md > Publish
+     4. Build > Storage > Get started (needed for photo/avatar uploads)
+     5. Project settings > General > Your apps > Web app > copy the config
+     6. Paste it into firebaseConfig below
+     7. Firestore Database > Rules AND Storage > Rules > paste the rules
+        from SETUP.md > Publish
+
+   >>> ACCOUNT WEBHOOK <<<
+   Paste any incoming-webhook URL (Discord "Integrations > Webhooks",
+   Slack "Incoming Webhooks", Zapier/Make catch hook, etc.) into
+   ACCOUNT_WEBHOOK_URL below. The app will POST a small JSON message to it
+   whenever: (1) someone creates an account, (2) an admin approves it, or
+   (3) an admin declines it — so you get notified either way.
    ========================================================================= */
 const firebaseConfig = {
   apiKey: "AIzaSyCZy8qJLSCqFEXH8zfBTKQr9W0s2GU6ykk",
@@ -959,20 +1229,23 @@ const firebaseConfig = {
   appId: "1:455500657282:web:b58266119ac23ea6563a9b"
 };
 
+const ACCOUNT_WEBHOOK_URL = "https://discord.com/api/webhooks/1524739446136901835/yzwnw3meiddCCKgsd-4E8L3Cr7FPllO2bfcgqqxf0vQONARNGw6Ybvq9dHW4tD-9PT2d";
+
 const CONFIG_IS_PLACEHOLDER = firebaseConfig.apiKey === "YOUR_ACTUAL_API_KEY";
 const ADMIN_CODE = "TECHPRO2-ADMIN";
+const MAX_ACCOUNTS = 40; // hard cap on total accounts (any status) this section can hold
 const EMAIL_DOMAIN = "techpro2-announcements.app"; // fake domain so usernames can be used as logins
-let currentUser = null; // { id, name, username, role, avatarColor, avatarUrl }
+let currentUser = null; // { id, name, username, role, status, muted, avatarColor, avatarUrl }
 
-let app, auth, db;
+let app, auth, db, storage;
 if(!CONFIG_IS_PLACEHOLDER){
   app = firebase.initializeApp(firebaseConfig);
   auth = firebase.auth();
   db = firebase.firestore();
+  storage = firebase.storage();
 }
 
 function usernameToEmail(username){ return `${username}@${EMAIL_DOMAIN}`; }
-function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function truncateText(str, len){
   if(!str) return '';
   return str.length > len ? str.slice(0, len).trim() + '…' : str;
@@ -995,6 +1268,31 @@ function fmtDate(ts){
   if(!ts) return '';
   const d = ts.toDate ? ts.toDate() : new Date(ts);
   return d.toLocaleDateString();
+}
+
+/* ============ WEBHOOK ============ */
+async function sendWebhook(event, data){
+  if(!ACCOUNT_WEBHOOK_URL || ACCOUNT_WEBHOOK_URL === "PASTE_YOUR_WEBHOOK_URL_HERE") return;
+  const labels = {
+    account_created: '📥 New account request',
+    account_approved: '✅ Account approved',
+    account_declined: '✋ Account declined'
+  };
+  const summary = `${labels[event] || event}: ${data.name || ''} (@${data.username || ''}) — role: ${data.role || 'student'}`;
+  try{
+    await fetch(ACCOUNT_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        event,
+        content: summary,   // Discord-compatible field
+        text: summary,      // Slack-compatible field
+        data
+      })
+    });
+  }catch(e){
+    console.warn('Webhook failed to send', e);
+  }
 }
 
 const AVATAR_COLORS = ['#F2B705','#D6493B','#2F9E44','#3B6EC9','#9B59B6','#E67E22'];
@@ -1043,6 +1341,7 @@ function selectRole(role){
   document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
   document.querySelector(`.role-btn[data-role="${role}"]`).classList.add('active');
   document.getElementById('adminCodeWrap').style.display = role === 'admin' ? 'block' : 'none';
+  document.getElementById('signupBtn').textContent = role === 'admin' ? 'Create Admin Account →' : 'Create Account →';
 }
 
 /* ============ SIGNUP ============ */
@@ -1068,21 +1367,33 @@ async function doSignup(){
   }
 
   try{
+    const rosterCheck = await db.collection('users').get();
+    if(rosterCheck.size >= MAX_ACCOUNTS){
+      errEl.textContent = `This section's roster is full (${MAX_ACCOUNTS} accounts max). Ask your Class Admin to free up a slot.`;
+      return;
+    }
+
     const nameCheck = await db.collection('users').where('nameLower','==', name.toLowerCase()).limit(1).get();
     if(!nameCheck.empty){ errEl.textContent = 'That display name is already in use — pick another.'; return; }
 
     const cred = await auth.createUserWithEmailAndPassword(usernameToEmail(username), pw);
+    // Admin-code accounts are pre-vetted by the code itself and go straight to active;
+    // student accounts wait in the approval queue until a Class Admin reviews them.
+    const status = role === 'admin' ? 'active' : 'pending';
     const profile = {
       name, username,
       nameLower: name.toLowerCase(),
       role,
+      status,
+      muted: false,
       avatarColor: colorForName(name),
       avatarUrl: '',
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     };
     await db.collection('users').doc(cred.user.uid).set(profile);
-    showToast('Account created — welcome!');
-    // onAuthStateChanged fires enterApp() automatically
+    sendWebhook('account_created', { uid: cred.user.uid, name, username, role, status });
+    showToast(status === 'pending' ? 'Account created — waiting for admin approval.' : 'Account created — welcome!');
+    // onAuthStateChanged fires routeByStatus() automatically
   }catch(e){
     if(e.code === 'auth/email-already-in-use') errEl.textContent = 'That username is already taken.';
     else if(e.code === 'auth/weak-password') errEl.textContent = 'Password is too weak — use at least 8 characters.';
@@ -1102,19 +1413,22 @@ async function doLogin(){
 
   try{
     await auth.signInWithEmailAndPassword(usernameToEmail(username), pw);
-    // onAuthStateChanged fires enterApp() automatically
+    // onAuthStateChanged fires routeByStatus() automatically
   }catch(e){
     errEl.textContent = 'Incorrect username or password.';
   }
 }
 
 function doLogout(){
+  if(!confirm('Log out of your account?')) return;
   stopAllListeners();
+  stopOwnProfileListener();
   auth.signOut();
 }
 
 /* Firebase keeps you signed in across restarts/devices automatically —
-   this listener is what makes login "just work" on reload. */
+   this listener is what makes login "just work" on reload. It also routes
+   the person to the right screen based on their account status. */
 if(!CONFIG_IS_PLACEHOLDER){
   auth.onAuthStateChanged(async (user) => {
     if(user){
@@ -1123,8 +1437,10 @@ if(!CONFIG_IS_PLACEHOLDER){
         const doc = await db.collection('users').doc(user.uid).get();
         if(doc.exists){
           currentUser = { id: user.uid, ...doc.data() };
-          enterApp();
+          startOwnProfileListener();
+          routeByStatus();
         } else {
+          document.getElementById('loginError').textContent = 'This account no longer exists.';
           await auth.signOut();
         }
       }catch(e){
@@ -1133,10 +1449,58 @@ if(!CONFIG_IS_PLACEHOLDER){
     } else {
       currentUser = null;
       stopAllListeners();
-      document.getElementById('mainApp').style.display = 'none';
+      stopOwnProfileListener();
+      hideAllScreens();
       document.getElementById('loginScreen').style.display = 'flex';
     }
   });
+}
+
+function hideAllScreens(){
+  ['loginScreen','pendingScreen','suspendedScreen','declinedScreen','mainApp'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.style.display = 'none';
+  });
+}
+
+function routeByStatus(){
+  const status = currentUser.status || 'active'; // legacy accounts default to active
+  hideAllScreens();
+  if(status === 'suspended'){
+    document.getElementById('suspendedScreen').style.display = 'flex';
+  } else if(status === 'declined'){
+    document.getElementById('declinedScreen').style.display = 'flex';
+  } else if(status === 'pending'){
+    document.getElementById('pendingScreen').style.display = 'flex';
+  } else {
+    enterApp();
+  }
+}
+
+/* Keeps currentUser status/mute state live, so an admin action (approve,
+   suspend, mute, delete) takes effect immediately without a re-login. */
+let ownProfileUnsub = null;
+function startOwnProfileListener(){
+  if(ownProfileUnsub || !currentUser) return;
+  ownProfileUnsub = db.collection('users').doc(currentUser.id).onSnapshot(doc => {
+    if(!doc.exists){
+      showToast('Your account was removed.');
+      auth.signOut();
+      return;
+    }
+    const wasStatus = currentUser.status;
+    currentUser = { id: currentUser.id, ...doc.data() };
+    if(currentUser.status !== wasStatus){
+      routeByStatus();
+    } else if(document.getElementById('mainApp').style.display === 'flex'){
+      applyAvatarDisplay();
+      document.getElementById('whoRole').textContent = currentUser.role === 'admin' ? 'Class Admin' : 'Student';
+      updateChatMuteUI();
+    }
+  }, ()=>{});
+}
+function stopOwnProfileListener(){
+  if(ownProfileUnsub){ ownProfileUnsub(); ownProfileUnsub = null; }
 }
 
 /* ============ PROFILE ============ */
@@ -1154,13 +1518,18 @@ function openProfileModal(){
       <p class="hint">Changing this or your password requires your current password below.</p>
     </div>
     <div class="form-row">
-      <label class="field-label">Profile photo URL <span class="hint">(optional)</span></label>
-      <input class="field" id="p_avatarUrl" value="${escapeHtml(currentUser.avatarUrl || '')}" placeholder="https://example.com/my-photo.jpg">
+      <label class="field-label">Profile photo <span class="hint">(optional)</span></label>
+      <input class="field" id="p_avatarFile" type="file" accept="image/*" onchange="previewFile('p_avatarFile','avatarPreviewWrap','avatarPreview')">
+      <p class="hint">Pick a photo from your gallery or files. Leave blank to keep your current photo/color.</p>
+      <div id="avatarPreviewWrap" style="display:${currentUser.avatarUrl ? 'block':'none'}; margin-top:8px;">
+        <img id="avatarPreview" src="${escapeHtml(currentUser.avatarUrl||'')}">
+      </div>
+      ${currentUser.avatarUrl ? `<label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;"><input type="checkbox" id="p_removePhoto"> Remove current photo</label>` : ''}
     </div>
     <div class="form-row">
-      <label class="field-label">Avatar color <span class="hint">(used if no photo URL)</span></label>
+      <label class="field-label">Avatar color <span class="hint">(used if no photo)</span></label>
       <div style="display:flex; gap:8px;">
-        ${AVATAR_COLORS.map(c => `<div onclick="document.getElementById('p_color').value='${c}'; document.querySelectorAll('.color-swatch').forEach(s=>s.style.outline='none'); event.currentTarget.style.outline='3px solid var(--navy)';" class="color-swatch" style="width:28px;height:28px;border-radius:50%;background:${c};cursor:pointer;${currentUser.avatarColor===c?'outline:3px solid var(--navy);':''}"></div>`).join('')}
+        ${AVATAR_COLORS.map(c => `<div onclick="document.getElementById('p_color').value='${c}'; document.querySelectorAll('.color-swatch').forEach(s=>s.style.outline='none'); event.currentTarget.style.outline='3px solid var(--navy)';" class="color-swatch" style="width:30px;height:30px;border-radius:50%;background:${c};cursor:pointer;${currentUser.avatarColor===c?'outline:3px solid var(--navy);':''}"></div>`).join('')}
       </div>
       <input type="hidden" id="p_color" value="${currentUser.avatarColor}">
     </div>
@@ -1179,19 +1548,80 @@ function openProfileModal(){
     <div class="login-error" id="profileError"></div>
     <div class="modal-close-row">
       <button class="ghost-btn" onclick="closeModal()">Cancel</button>
-      <button class="primary-btn" onclick="submitProfile()">Save Changes</button>
+      <button class="primary-btn" id="profileSaveBtn" onclick="submitProfile()">Save Changes</button>
+    </div>
+
+    <div style="margin-top:24px; padding-top:18px; border-top:1px dashed var(--paper-dark);">
+      <label class="field-label" style="color:var(--red);">Danger zone</label>
+      <p class="hint" style="margin-bottom:10px;">Deletes your profile and signs you out for good. Enter your current password above, then confirm below. This cannot be undone.</p>
+      <button class="danger-btn" id="deleteAccountBtn" onclick="deleteOwnAccount()">🗑️ Delete My Account</button>
     </div>
   `;
   document.getElementById('modalOverlay').classList.add('show');
 }
 
+async function deleteOwnAccount(){
+  const errEl = document.getElementById('profileError');
+  errEl.textContent = '';
+  const currentPw = document.getElementById('p_currentpw').value;
+  if(!currentPw){ errEl.textContent = 'Enter your current password above first, then confirm deletion.'; return; }
+
+  const sure = confirm(
+    `Delete your account permanently?\n\nThis removes your profile, unmutes/unsuspends won't matter anymore, and signs you out immediately. Your chat messages and gallery photos stay posted, but you will not be able to log back in as ${currentUser.username}.\n\nThis cannot be undone.`
+  );
+  if(!sure) return;
+
+  const btn = document.getElementById('deleteAccountBtn');
+  btn.disabled = true;
+  btn.textContent = 'Deleting…';
+
+  try{
+    const cred = firebase.auth.EmailAuthProvider.credential(usernameToEmail(currentUser.username), currentPw);
+    await auth.currentUser.reauthenticateWithCredential(cred);
+    await db.collection('users').doc(currentUser.id).delete();
+    await auth.currentUser.delete();
+    closeModal();
+    showToast('Your account has been deleted.');
+  }catch(e){
+    if(e.code === 'auth/wrong-password') errEl.textContent = 'Current password is incorrect.';
+    else if(e.code === 'auth/requires-recent-login') errEl.textContent = 'Please log out and back in, then try again.';
+    else errEl.textContent = e.message || 'Could not delete your account.';
+    btn.disabled = false;
+    btn.textContent = '🗑️ Delete My Account';
+  }
+}
+
+function previewFile(inputId, wrapId, imgId){
+  const input = document.getElementById(inputId);
+  const wrap = document.getElementById(wrapId);
+  const img = document.getElementById(imgId);
+  const file = input.files[0];
+  if(!file){ return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    img.src = e.target.result;
+    wrap.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function uploadImageFile(file, folder){
+  const safeName = file.name.replace(/[^a-zA-Z0-9_.-]/g,'_');
+  const path = `${folder}/${currentUser.id}_${Date.now()}_${safeName}`;
+  const ref = storage.ref().child(path);
+  await ref.put(file);
+  return await ref.getDownloadURL();
+}
+
 async function submitProfile(){
   const errEl = document.getElementById('profileError');
   errEl.textContent = '';
+  const btn = document.getElementById('profileSaveBtn');
   const newName = document.getElementById('p_name').value.trim();
   const newUsername = document.getElementById('p_username').value.trim().toLowerCase();
   const newColor = document.getElementById('p_color').value;
-  const newAvatarUrl = document.getElementById('p_avatarUrl').value.trim();
+  const avatarFile = document.getElementById('p_avatarFile').files[0];
+  const removePhoto = document.getElementById('p_removePhoto') ? document.getElementById('p_removePhoto').checked : false;
   const pw1 = document.getElementById('p_pw1').value;
   const pw2 = document.getElementById('p_pw2').value;
   const currentPw = document.getElementById('p_currentpw').value;
@@ -1203,13 +1633,34 @@ async function submitProfile(){
     if(pw1.length < 8){ errEl.textContent = 'New password must be at least 8 characters.'; return; }
     if(pw1 !== pw2){ errEl.textContent = 'New passwords do not match.'; return; }
   }
+  if(avatarFile && avatarFile.size > 8*1024*1024){ errEl.textContent = 'Photo is too large (max 8MB).'; return; }
 
   const usernameChanged = newUsername !== currentUser.username;
   const passwordChanged = !!pw1;
+  const nameChanged = newName !== currentUser.name;
+  const colorChanged = newColor !== currentUser.avatarColor;
+  const photoChanged = !!avatarFile || removePhoto;
+
+  if(!nameChanged && !usernameChanged && !passwordChanged && !colorChanged && !photoChanged){
+    errEl.textContent = 'You have not changed anything yet.';
+    return;
+  }
+
+  const changeList = [];
+  if(nameChanged) changeList.push(`Display name → "${newName}"`);
+  if(usernameChanged) changeList.push(`Username → "${newUsername}"`);
+  if(passwordChanged) changeList.push('Password');
+  if(photoChanged) changeList.push(removePhoto && !avatarFile ? 'Remove profile photo' : 'Profile photo');
+  if(colorChanged) changeList.push('Avatar color');
+
+  if(!confirm(`Save these changes to your profile?\n\n• ${changeList.join('\n• ')}`)) return;
+
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
 
   try{
     if(usernameChanged || passwordChanged){
-      if(!currentPw){ errEl.textContent = 'Enter your current password to change username or password.'; return; }
+      if(!currentPw){ errEl.textContent = 'Enter your current password to change username or password.'; btn.disabled=false; btn.textContent='Save Changes'; return; }
       const cred = firebase.auth.EmailAuthProvider.credential(usernameToEmail(currentUser.username), currentPw);
       await auth.currentUser.reauthenticateWithCredential(cred);
     }
@@ -1218,6 +1669,7 @@ async function submitProfile(){
       const nameCheck = await db.collection('users').where('nameLower','==', newName.toLowerCase()).limit(1).get();
       if(!nameCheck.empty && nameCheck.docs[0].id !== currentUser.id){
         errEl.textContent = 'That display name is already in use — pick another.';
+        btn.disabled = false; btn.textContent = 'Save Changes';
         return;
       }
     }
@@ -1227,6 +1679,14 @@ async function submitProfile(){
     }
     if(passwordChanged){
       await auth.currentUser.updatePassword(pw1);
+    }
+
+    let newAvatarUrl = currentUser.avatarUrl || '';
+    if(avatarFile){
+      showToast('Uploading photo…');
+      newAvatarUrl = await uploadImageFile(avatarFile, 'avatars');
+    } else if(removePhoto){
+      newAvatarUrl = '';
     }
 
     await db.collection('users').doc(currentUser.id).update({
@@ -1249,6 +1709,9 @@ async function submitProfile(){
     else if(e.code === 'auth/email-already-in-use') errEl.textContent = 'That username is already taken.';
     else if(e.code === 'auth/requires-recent-login') errEl.textContent = 'Please log out and back in, then try again.';
     else errEl.textContent = e.message || 'Could not update profile.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save Changes';
   }
 }
 
@@ -1268,14 +1731,14 @@ function applyAvatarDisplay(){
 }
 
 /* ============ APP SHELL ============ */
-let listeners = []; // active onSnapshot unsubscribe functions
+let listeners = []; // active onSnapshot unsubscribe functions (panel data, cleared on logout/re-enter)
 function stopAllListeners(){
   listeners.forEach(unsub => { try{ unsub(); }catch(e){} });
   listeners = [];
 }
 
 function enterApp(){
-  document.getElementById('loginScreen').style.display = 'none';
+  hideAllScreens();
   document.getElementById('mainApp').style.display = 'flex';
   document.getElementById('whoName').textContent = currentUser.name;
   document.getElementById('whoRole').textContent = currentUser.role === 'admin' ? 'Class Admin' : 'Student';
@@ -1284,16 +1747,25 @@ function enterApp(){
 
   const isAdmin = currentUser.role === 'admin';
   document.getElementById('adminTabBtn').style.display = isAdmin ? 'flex' : 'none';
+  document.getElementById('accountsTabBtn').style.display = isAdmin ? 'flex' : 'none';
   document.querySelectorAll('.admin-only').forEach(el => el.style.display = isAdmin ? 'flex' : 'none');
-  document.getElementById('chatInputRow').style.display = 'flex';
-  document.getElementById('chatReadonlyNote').style.display = 'none';
+  updateChatMuteUI();
 
   stopAllListeners();
   listenAnnouncements();
   listenReminders();
   listenGallery();
   listenChat();
-  if(isAdmin) listenStats();
+  if(isAdmin){
+    listenStats();
+    listenUsers();
+  }
+}
+
+function updateChatMuteUI(){
+  const isMuted = !!currentUser.muted && currentUser.role !== 'admin';
+  document.getElementById('chatInputRow').style.display = isMuted ? 'none' : 'flex';
+  document.getElementById('chatReadonlyNote').style.display = isMuted ? 'block' : 'none';
 }
 
 function showPanel(name){
@@ -1328,7 +1800,7 @@ function renderAnnouncements(list){
   grid.innerHTML = list.map(a => `
     <div class="pin-card" style="cursor:pointer" onclick="openAnnouncementView('${a.id}')">
       ${a.pinned ? '<div class="ribbon-pinned">PINNED</div>' : ''}
-      <h3>${escapeHtml(a.title)}</h3>
+      <h3><span class="hl">${escapeHtml(a.title)}</span></h3>
       <p>${escapeHtml(truncateText(a.content, 140))}</p>
       <div class="pin-meta">
         <span>${escapeHtml(a.author || 'Adviser')}</span>
@@ -1362,7 +1834,7 @@ function renderReminders(list){
   }
   grid.innerHTML = list.map(r => `
     <div class="pin-card reminder">
-      <h3>${escapeHtml(r.title)}</h3>
+      <h3><span class="hl">${escapeHtml(r.title)}</span></h3>
       <p>${escapeHtml(r.details)}</p>
       <div class="pin-meta">
         <span class="priority-tag priority-${r.priority || 'Medium'}">${escapeHtml(r.priority || 'Medium')}</span>
@@ -1381,7 +1853,7 @@ async function deleteItem(collection, id){
   }catch(e){ showToast('Could not delete — check your connection.'); }
 }
 
-/* ============ CHAT (live, public — everyone can post) ============ */
+/* ============ CHAT (live, public — everyone can post unless muted) ============ */
 function listenChat(){
   const unsub = db.collection('chat_messages').orderBy('createdAt').limitToLast(300)
     .onSnapshot(snap => {
@@ -1393,7 +1865,6 @@ function listenChat(){
 
 function renderChat(list){
   const wrap = document.getElementById('chatMessages');
-  const wasAtBottom = wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 60;
   if(list.length === 0){
     wrap.innerHTML = `<div class="empty-state"><span class="emoji">💬</span><h4>No messages yet</h4><p>Say hi to your blockmates!</p></div>`;
     return;
@@ -1410,10 +1881,10 @@ function renderChat(list){
     </div>`;
   }).join('');
   wrap.scrollTop = wrap.scrollHeight;
-  void wasAtBottom;
 }
 
 async function sendChat(){
+  if(currentUser.muted && currentUser.role !== 'admin'){ showToast('You are muted and cannot send messages.'); return; }
   const input = document.getElementById('chatInput');
   const text = input.value.trim();
   if(!text) return;
@@ -1460,6 +1931,125 @@ function renderGallery(list){
       </div>
     </div>
   `).join('');
+}
+
+/* ============ ACCOUNTS (admin only, live) ============ */
+let acctFilter = 'all';
+let acctAllUsers = [];
+
+function listenUsers(){
+  const unsub = db.collection('users').orderBy('createdAt','desc')
+    .onSnapshot(snap => {
+      acctAllUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAccounts();
+      const pendingCount = acctAllUsers.filter(u => (u.status||'active') === 'pending').length;
+      const badge = document.getElementById('accountsPendingBadge');
+      if(pendingCount > 0){ badge.style.display = 'inline-block'; badge.textContent = pendingCount; }
+      else { badge.style.display = 'none'; }
+      document.getElementById('adminAcctSummary').textContent =
+        `${acctAllUsers.length} account(s) total · ${pendingCount} awaiting approval.`;
+    }, err => { console.error(err); });
+  listeners.push(unsub);
+}
+
+function setAcctFilter(f){
+  acctFilter = f;
+  document.querySelectorAll('.acct-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+  renderAccounts();
+}
+
+function renderAccounts(){
+  const wrap = document.getElementById('acctList');
+  if(!wrap) return;
+  let list = acctAllUsers;
+  if(acctFilter !== 'all'){
+    list = list.filter(u => (u.status || 'active') === acctFilter);
+  }
+  if(list.length === 0){
+    wrap.innerHTML = `<div class="empty-state"><span class="emoji">👤</span><h4>No accounts here</h4><p>Nothing matches this filter right now.</p></div>`;
+    return;
+  }
+  wrap.innerHTML = list.map(u => {
+    const status = u.status || 'active';
+    const isSelf = u.id === currentUser.id;
+    const avatarStyle = u.avatarUrl
+      ? `background-image:url('${u.avatarUrl.replace(/'/g,"")}')`
+      : `background:${u.avatarColor || '#F2B705'}`;
+    let actions = '';
+    if(status === 'pending'){
+      actions = `
+        <button class="ok-btn" onclick="approveAccount('${u.id}')">Approve</button>
+        <button class="danger-btn" onclick="declineAccount('${u.id}')">Decline</button>`;
+    } else if(!isSelf){
+      actions = `
+        <button class="warn-btn" onclick="toggleMute('${u.id}', ${!!u.muted})">${u.muted ? 'Unmute' : 'Mute'}</button>
+        <button class="warn-btn" onclick="toggleSuspend('${u.id}', ${status==='suspended'})">${status==='suspended' ? 'Unsuspend' : 'Suspend'}</button>
+        <button class="danger-btn" onclick="removeAccount('${u.id}', '${escapeHtml(u.name).replace(/'/g,"")}')">Delete</button>`;
+    } else {
+      actions = `<span class="hint">This is you</span>`;
+    }
+    return `
+      <div class="acct-row">
+        <div class="acct-avatar" style="${avatarStyle}">${u.avatarUrl ? '' : (u.name||'?').trim()[0].toUpperCase()}</div>
+        <div class="acct-info">
+          <div class="nm">${escapeHtml(u.name)} ${u.role==='admin' ? '👑' : ''} ${u.muted ? '<span class="muted-pill">muted</span>' : ''}</div>
+          <div class="un">@${escapeHtml(u.username)}</div>
+          <div class="dt">Joined ${escapeHtml(fmtDate(u.createdAt))}</div>
+        </div>
+        <span class="status-badge status-${status}">${status}</span>
+        <div class="acct-actions">${actions}</div>
+      </div>`;
+  }).join('');
+}
+
+async function approveAccount(id){
+  try{
+    const doc = await db.collection('users').doc(id).get();
+    const u = doc.data();
+    await db.collection('users').doc(id).update({
+      status: 'active',
+      reviewedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      reviewedBy: currentUser.name
+    });
+    sendWebhook('account_approved', { uid: id, name: u.name, username: u.username, role: u.role });
+    showToast(`${u.name} approved.`);
+  }catch(e){ showToast('Could not approve — check your connection.'); }
+}
+
+async function declineAccount(id){
+  try{
+    const doc = await db.collection('users').doc(id).get();
+    const u = doc.data();
+    await db.collection('users').doc(id).update({
+      status: 'declined',
+      reviewedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      reviewedBy: currentUser.name
+    });
+    sendWebhook('account_declined', { uid: id, name: u.name, username: u.username, role: u.role });
+    showToast(`${u.name} declined.`);
+  }catch(e){ showToast('Could not decline — check your connection.'); }
+}
+
+async function toggleMute(id, current){
+  try{
+    await db.collection('users').doc(id).update({ muted: !current });
+    showToast(!current ? 'Account muted.' : 'Account unmuted.');
+  }catch(e){ showToast('Could not update — check your connection.'); }
+}
+
+async function toggleSuspend(id, isSuspended){
+  try{
+    await db.collection('users').doc(id).update({ status: isSuspended ? 'active' : 'suspended' });
+    showToast(isSuspended ? 'Account unsuspended.' : 'Account suspended.');
+  }catch(e){ showToast('Could not update — check your connection.'); }
+}
+
+async function removeAccount(id, name){
+  if(!confirm(`Delete ${name}'s account? This removes their profile and blocks their access immediately.\n\nNote: this removes their app profile right away; the underlying sign-in record is fully purged the next time your Firebase admin runs cleanup (see SETUP.md), since deleting another user's login fully requires a server-side step the browser can't perform on its own.`)) return;
+  try{
+    await db.collection('users').doc(id).delete();
+    showToast('Account deleted.');
+  }catch(e){ showToast('Could not delete — check your connection.'); }
 }
 
 /* ============ ADMIN STATS (live) ============ */
@@ -1635,33 +2225,62 @@ function openAddPhotoModal(){
   document.getElementById('modalBox').innerHTML = `
     <h3>🖼️ Add a Photo</h3>
     <div class="form-row">
-      <label class="field-label">Image URL</label>
-      <input class="field" id="m_photo_url" placeholder="https://example.com/photo.jpg">
+      <label class="field-label">Photo</label>
+      <input class="field" id="m_photo_file" type="file" accept="image/*" onchange="previewFile('m_photo_file','photoPreviewWrap','photoPreview')">
+      <p class="hint">Choose from your gallery/photo library or browse your files — up to 8MB.</p>
+    </div>
+    <div class="form-row" id="photoPreviewWrap" style="display:none;">
+      <img id="photoPreview">
     </div>
     <div class="form-row">
       <label class="field-label">Caption</label>
       <input class="field" id="m_photo_cap" placeholder="e.g. Foundation Day rehearsal">
     </div>
+    <div class="upload-progress" id="photoUploadBar"><div class="bar" id="photoUploadBarFill"></div></div>
     <div class="modal-close-row">
       <button class="ghost-btn" onclick="closeModal()">Cancel</button>
-      <button class="primary-btn" onclick="submitPhoto()">Add Photo</button>
+      <button class="primary-btn" id="photoSubmitBtn" onclick="submitPhoto()">Add Photo</button>
     </div>
   `;
   document.getElementById('modalOverlay').classList.add('show');
 }
 
 async function submitPhoto(){
-  const url = document.getElementById('m_photo_url').value.trim();
+  const fileInput = document.getElementById('m_photo_file');
   const cap = document.getElementById('m_photo_cap').value.trim();
-  if(!url){ showToast('Please paste an image URL.'); return; }
+  const file = fileInput.files[0];
+  if(!file){ showToast('Please choose a photo from your gallery or files.'); return; }
+  if(file.size > 8*1024*1024){ showToast('That photo is too large (max 8MB).'); return; }
+
+  const btn = document.getElementById('photoSubmitBtn');
+  const barWrap = document.getElementById('photoUploadBar');
+  const barFill = document.getElementById('photoUploadBarFill');
+  btn.disabled = true;
+  btn.textContent = 'Uploading…';
+  barWrap.style.display = 'block';
+
   try{
+    const safeName = file.name.replace(/[^a-zA-Z0-9_.-]/g,'_');
+    const path = `gallery/${currentUser.id}_${Date.now()}_${safeName}`;
+    const ref = storage.ref().child(path);
+    const task = ref.put(file);
+    task.on('state_changed', snap => {
+      const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
+      barFill.style.width = pct + '%';
+    });
+    await task;
+    const url = await ref.getDownloadURL();
     await db.collection('gallery').add({
       url, caption: cap, addedBy: currentUser.name, addedById: currentUser.id,
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
     closeModal();
     showToast('Photo added!');
-  }catch(e){ showToast('Could not add photo — check your connection.'); }
+  }catch(e){
+    showToast('Upload failed — check your connection.');
+    btn.disabled = false;
+    btn.textContent = 'Add Photo';
+  }
 }
 
 document.getElementById('modalOverlay').addEventListener('click', (e)=>{
