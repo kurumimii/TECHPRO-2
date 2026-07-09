@@ -625,6 +625,47 @@
     margin:0 0 14px;
     font-size:18px;
   }
+  .ann-view-eyebrow{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+    margin-bottom:8px;
+  }
+  .ann-view-pin{
+    display:inline-flex;
+    font-family:var(--font-mono);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:0.06em;
+    color:var(--navy-deep);
+    background:var(--gold-soft);
+    padding:4px 10px;
+    border-radius:999px;
+    margin-bottom:10px;
+  }
+  .ann-view-title{
+    font-family:var(--font-display);
+    font-size:24px;
+    color:var(--navy);
+    margin:0 0 10px;
+    line-height:1.2;
+  }
+  .ann-view-meta{
+    display:flex;
+    gap:16px;
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    color:var(--ink-soft);
+    border-bottom:1px dashed var(--paper-dark);
+    padding-bottom:14px;
+    margin-bottom:16px;
+  }
+  .ann-view-body{
+    font-size:14.5px;
+    line-height:1.75;
+    color:var(--ink);
+  }
   .modal-close-row{display:flex; justify-content:flex-end; gap:8px; margin-top:16px;}
 
   .toast{
@@ -704,6 +745,7 @@
         <div class="form-row">
           <label class="field-label">Display name</label>
           <input class="field" id="signupName" type="text" placeholder="e.g. Juan Dela Cruz" maxlength="40">
+          <p class="hint">At least 8 characters. Must be unique — no two classmates can share a name.</p>
         </div>
         <div class="form-row">
           <label class="field-label">Username</label>
@@ -711,7 +753,7 @@
         </div>
         <div class="form-row">
           <label class="field-label">Password</label>
-          <input class="field" id="signupPassword" type="password" placeholder="At least 4 characters">
+          <input class="field" id="signupPassword" type="password" placeholder="At least 8 characters">
         </div>
         <div class="form-row">
           <label class="field-label">Confirm password</label>
@@ -914,6 +956,10 @@ async function savePersonal(key, val){
   catch(e){ console.error('storage save failed', e); }
 }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function truncateText(str, len){
+  if(!str) return '';
+  return str.length > len ? str.slice(0, len).trim() + '…' : str;
+}
 function escapeHtml(str){
   return (str||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
@@ -962,8 +1008,9 @@ async function doSignup(){
   const role = document.querySelector('#authTab-signup .role-btn.active').dataset.role;
 
   if(!name || !username || !pw){ errEl.textContent = 'Please fill in every field.'; return; }
+  if(name.length < 8){ errEl.textContent = 'Display name must be at least 8 characters.'; return; }
   if(!/^[a-z0-9_.]+$/.test(username)){ errEl.textContent = 'Username: letters, numbers, dots, underscores only.'; return; }
-  if(pw.length < 4){ errEl.textContent = 'Password must be at least 4 characters.'; return; }
+  if(pw.length < 8){ errEl.textContent = 'Password must be at least 8 characters.'; return; }
   if(pw !== pw2){ errEl.textContent = 'Passwords do not match.'; return; }
   if(role === 'admin'){
     const code = document.getElementById('adminCodeInput').value;
@@ -975,6 +1022,10 @@ async function doSignup(){
     errEl.textContent = 'That username is already taken.';
     return;
   }
+  if(accounts.some(a => a.name.trim().toLowerCase() === name.toLowerCase())){
+    errEl.textContent = 'That display name is already in use — pick another.';
+    return;
+  }
   const passHash = await hashPassword(pw);
   const account = {
     id: uid(),
@@ -982,15 +1033,20 @@ async function doSignup(){
     passHash,
     role,
     avatarColor: colorForName(name),
+    avatarUrl: '',
     createdAt: Date.now()
   };
   accounts.push(account);
   await saveShared('accounts', accounts);
 
-  currentUser = { id: account.id, name: account.name, username: account.username, role: account.role, avatarColor: account.avatarColor };
+  currentUser = accountToUser(account);
   await savePersonal('session', { id: account.id });
   showToast('Account created — welcome!');
   enterApp();
+}
+
+function accountToUser(account){
+  return { id: account.id, name: account.name, username: account.username, role: account.role, avatarColor: account.avatarColor, avatarUrl: account.avatarUrl || '' };
 }
 
 async function doLogin(){
@@ -1006,7 +1062,7 @@ async function doLogin(){
   const passHash = await hashPassword(pw);
   if(passHash !== account.passHash){ errEl.textContent = 'Incorrect password.'; return; }
 
-  currentUser = { id: account.id, name: account.name, username: account.username, role: account.role, avatarColor: account.avatarColor };
+  currentUser = accountToUser(account);
   await savePersonal('session', { id: account.id });
   enterApp();
 }
@@ -1017,7 +1073,7 @@ async function tryRestoreSession(){
     const accounts = await loadShared('accounts', []);
     const account = accounts.find(a => a.id === session.id);
     if(account){
-      currentUser = { id: account.id, name: account.name, username: account.username, role: account.role, avatarColor: account.avatarColor };
+      currentUser = accountToUser(account);
       enterApp();
     }
   }
@@ -1040,20 +1096,25 @@ function openProfileModal(){
     <div class="form-row">
       <label class="field-label">Display name</label>
       <input class="field" id="p_name" value="${escapeHtml(currentUser.name)}" maxlength="40">
+      <p class="hint">At least 8 characters, must be unique.</p>
     </div>
     <div class="form-row">
       <label class="field-label">Username</label>
       <input class="field" id="p_username" value="${escapeHtml(currentUser.username)}" maxlength="30">
     </div>
     <div class="form-row">
-      <label class="field-label">Avatar color</label>
+      <label class="field-label">Profile photo URL <span class="hint">(optional)</span></label>
+      <input class="field" id="p_avatarUrl" value="${escapeHtml(currentUser.avatarUrl || '')}" placeholder="https://example.com/my-photo.jpg">
+    </div>
+    <div class="form-row">
+      <label class="field-label">Avatar color <span class="hint">(used if no photo URL)</span></label>
       <div style="display:flex; gap:8px;">
         ${AVATAR_COLORS.map(c => `<div onclick="document.getElementById('p_color').value='${c}'; document.querySelectorAll('.color-swatch').forEach(s=>s.style.outline='none'); event.currentTarget.style.outline='3px solid var(--navy)';" class="color-swatch" style="width:28px;height:28px;border-radius:50%;background:${c};cursor:pointer;${currentUser.avatarColor===c?'outline:3px solid var(--navy);':''}"></div>`).join('')}
       </div>
       <input type="hidden" id="p_color" value="${currentUser.avatarColor}">
     </div>
     <div class="form-row">
-      <label class="field-label">New password <span class="hint">(leave blank to keep current)</span></label>
+      <label class="field-label">New password <span class="hint">(leave blank to keep current, min 8 characters)</span></label>
       <input class="field" id="p_pw1" type="password" placeholder="New password">
     </div>
     <div class="form-row">
@@ -1075,13 +1136,15 @@ async function submitProfile(){
   const newName = document.getElementById('p_name').value.trim();
   const newUsername = document.getElementById('p_username').value.trim().toLowerCase();
   const newColor = document.getElementById('p_color').value;
+  const newAvatarUrl = document.getElementById('p_avatarUrl').value.trim();
   const pw1 = document.getElementById('p_pw1').value;
   const pw2 = document.getElementById('p_pw2').value;
 
   if(!newName || !newUsername){ errEl.textContent = 'Name and username cannot be empty.'; return; }
+  if(newName.length < 8){ errEl.textContent = 'Display name must be at least 8 characters.'; return; }
   if(!/^[a-z0-9_.]+$/.test(newUsername)){ errEl.textContent = 'Username: letters, numbers, dots, underscores only.'; return; }
   if(pw1 || pw2){
-    if(pw1.length < 4){ errEl.textContent = 'New password must be at least 4 characters.'; return; }
+    if(pw1.length < 8){ errEl.textContent = 'New password must be at least 8 characters.'; return; }
     if(pw1 !== pw2){ errEl.textContent = 'New passwords do not match.'; return; }
   }
 
@@ -1093,21 +1156,41 @@ async function submitProfile(){
     errEl.textContent = 'That username is already taken.';
     return;
   }
+  if(newName.toLowerCase() !== accounts[idx].name.toLowerCase() &&
+     accounts.some(a => a.id !== currentUser.id && a.name.trim().toLowerCase() === newName.toLowerCase())){
+    errEl.textContent = 'That display name is already in use — pick another.';
+    return;
+  }
 
   accounts[idx].name = newName;
   accounts[idx].username = newUsername;
   accounts[idx].avatarColor = newColor;
+  accounts[idx].avatarUrl = newAvatarUrl;
   if(pw1){ accounts[idx].passHash = await hashPassword(pw1); }
   await saveShared('accounts', accounts);
 
   currentUser.name = newName;
   currentUser.username = newUsername;
   currentUser.avatarColor = newColor;
+  currentUser.avatarUrl = newAvatarUrl;
   closeModal();
   showToast('Profile updated!');
+  applyAvatarDisplay();
+}
+
+function applyAvatarDisplay(){
+  const el = document.getElementById('whoAvatar');
   document.getElementById('whoName').textContent = currentUser.name;
-  document.getElementById('whoAvatar').textContent = currentUser.name.trim()[0].toUpperCase();
-  document.getElementById('whoAvatar').style.background = currentUser.avatarColor;
+  if(currentUser.avatarUrl){
+    el.style.backgroundImage = `url('${currentUser.avatarUrl.replace(/'/g,"")}')`;
+    el.style.backgroundSize = 'cover';
+    el.style.backgroundPosition = 'center';
+    el.textContent = '';
+  } else {
+    el.style.backgroundImage = 'none';
+    el.style.background = currentUser.avatarColor || '#F2B705';
+    el.textContent = currentUser.name.trim()[0].toUpperCase();
+  }
 }
 
 /* ============ APP SHELL ============ */
@@ -1118,8 +1201,7 @@ function enterApp(){
   document.getElementById('mainApp').style.display = 'flex';
   document.getElementById('whoName').textContent = currentUser.name;
   document.getElementById('whoRole').textContent = currentUser.role === 'admin' ? 'Class Admin' : 'Student';
-  document.getElementById('whoAvatar').textContent = currentUser.name.trim()[0].toUpperCase();
-  document.getElementById('whoAvatar').style.background = currentUser.avatarColor || '#F2B705';
+  applyAvatarDisplay();
 
   const isAdmin = currentUser.role === 'admin';
   document.getElementById('adminTabBtn').style.display = isAdmin ? 'flex' : 'none';
@@ -1158,15 +1240,15 @@ async function renderAnnouncements(){
     return;
   }
   grid.innerHTML = list.map(a => `
-    <div class="pin-card">
+    <div class="pin-card" style="cursor:pointer" onclick="openAnnouncementView('${a.id}')">
       ${a.pinned ? '<div class="ribbon-pinned">PINNED</div>' : ''}
       <h3>${escapeHtml(a.title)}</h3>
-      <p>${escapeHtml(a.content)}</p>
+      <p>${escapeHtml(truncateText(a.content, 140))}</p>
       <div class="pin-meta">
         <span>${escapeHtml(a.author || 'Adviser')}</span>
         <span>${escapeHtml(a.date || '')}</span>
       </div>
-      ${currentUser.role==='admin' ? `<div class="card-btn-row"><button class="danger-btn" onclick="deleteItem('announcements','${a.id}')">Delete</button></div>` : ''}
+      ${currentUser.role==='admin' ? `<div class="card-btn-row"><button class="danger-btn" onclick="event.stopPropagation(); deleteItem('announcements','${a.id}')">Delete</button></div>` : ''}
     </div>
   `).join('');
 }
@@ -1293,9 +1375,33 @@ async function renderStats(){
 }
 
 /* ============ MODALS ============ */
+async function openAnnouncementView(id){
+  const list = await loadShared('announcements', []);
+  const a = list.find(x => x.id === id);
+  if(!a) return;
+  document.getElementById('modalBox').style.maxWidth = '560px';
+  document.getElementById('modalBox').innerHTML = `
+    <div class="ann-view">
+      ${a.pinned ? '<div class="ann-view-pin">📌 PINNED ANNOUNCEMENT</div>' : '<div class="ann-view-eyebrow">ANNOUNCEMENT</div>'}
+      <h2 class="ann-view-title">${escapeHtml(a.title)}</h2>
+      <div class="ann-view-meta">
+        <span>🖋️ ${escapeHtml(a.author || 'Adviser')}</span>
+        <span>🗓️ ${escapeHtml(a.date || '')}</span>
+      </div>
+      <div class="ann-view-body">${escapeHtml(a.content).replace(/\n/g,'<br>')}</div>
+      <div class="modal-close-row">
+        ${currentUser.role==='admin' ? `<button class="danger-btn" onclick="deleteItem('announcements','${a.id}'); closeModal();">Delete</button>` : ''}
+        <button class="primary-btn" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
 function closeModal(){
   document.getElementById('modalOverlay').classList.remove('show');
   document.getElementById('modalBox').innerHTML = '';
+  document.getElementById('modalBox').style.maxWidth = '';
 }
 
 function openAddModal(type){
@@ -1303,12 +1409,12 @@ function openAddModal(type){
   document.getElementById('modalBox').innerHTML = `
     <h3>${isAnn ? '📣 New Announcement' : '⏰ New Reminder'}</h3>
     <div class="form-row">
-      <label class="field-label">Title</label>
+      <label class="field-label">${isAnn ? 'Announcement' : 'Reminder'}</label>
       <input class="field" id="m_title" placeholder="${isAnn ? 'e.g. Flag Ceremony Reminder' : 'e.g. Submit Project Proposal'}">
     </div>
     <div class="form-row">
-      <label class="field-label">${isAnn ? 'Message' : 'Details'}</label>
-      <textarea class="field" id="m_body" placeholder="Write the full message here…"></textarea>
+      <label class="field-label">Description</label>
+      <textarea class="field" id="m_body" placeholder="Write the full ${isAnn ? 'announcement' : 'reminder'} description here…"></textarea>
     </div>
     ${isAnn ? `
     <div class="form-row">
