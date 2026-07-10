@@ -32,6 +32,7 @@
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
   body{
     font-family:var(--font-body);
     color:var(--ink, #1F2430);
@@ -42,12 +43,30 @@
     min-height:100vh;
     font-size:15px;
     -webkit-text-size-adjust:100%;
+    /* Default: text is not selectable, so tapping headings/labels/buttons/UI
+       chrome never shows the blinking text-caret / selection "typing symbol".
+       We deliberately re-enable selection only on real reading content
+       (announcement/reminder bodies, chat text, comments) further below. */
+    -webkit-user-select:none;
+    -moz-user-select:none;
+    user-select:none;
+    -webkit-touch-callout:none;
   }
   ::selection{background:var(--gold-soft);}
-  button{font-family:inherit;cursor:pointer; -webkit-tap-highlight-color:transparent;}
-  input,textarea,select{font-family:inherit; font-size:16px;}
+  button{font-family:inherit;cursor:pointer; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none;}
+  input,textarea,select{
+    font-family:inherit; font-size:16px;
+    /* Actual editable fields must keep native text/caret behavior */
+    -webkit-user-select:text; user-select:text; -webkit-touch-callout:default;
+    cursor:text;
+  }
   a{color:inherit;}
   :focus-visible{outline:3px solid var(--gold); outline-offset:2px;}
+  /* Reading content stays selectable/copyable, just without an accidental
+     caret popping up from a stray tap on a heading or a button label. */
+  .pin-card p, .ann-view-body, .chat-bubble, .comment-item, .gallery-card .cap{
+    -webkit-user-select:text; user-select:text; -webkit-touch-callout:default;
+  }
 
   /* ---------- Layout shells ---------- */
   #loginScreen{
@@ -475,6 +494,8 @@
     padding:22px 18px 16px;
     position:relative;
     border:1px solid rgba(27,42,74,0.06);
+    min-width:0;
+    overflow-wrap:break-word;
   }
   .pin-card:nth-child(3n+1){transform:rotate(-0.6deg);}
   .pin-card:nth-child(3n+2){transform:rotate(0.5deg);}
@@ -512,6 +533,8 @@
     padding-right:10px;
     line-height:1.18;
     letter-spacing:0.01em;
+    overflow-wrap:break-word;
+    word-break:break-word;
   }
   .pin-card h3 .hl{
     background:linear-gradient(180deg, transparent 58%, var(--gold-soft) 58%);
@@ -530,6 +553,8 @@
     color:#333A47;
     margin:0 0 14px;
     white-space:pre-wrap;
+    overflow-wrap:break-word;
+    word-break:break-word;
   }
   .pin-meta{
     display:flex;
@@ -565,6 +590,36 @@
   .empty-state h4{font-family:var(--font-display); color:var(--navy); margin:0 0 6px; font-size:17px;}
   .empty-state p{font-size:13px; margin:0;}
 
+  /* ---------- Reactions ---------- */
+  .reaction-bar{
+    display:flex;
+    gap:4px;
+    flex-wrap:wrap;
+    margin:10px 0 4px;
+    padding-top:10px;
+    border-top:1px dashed var(--paper-dark);
+  }
+  .reaction-btn{
+    background:var(--paper);
+    border:1px solid var(--paper-dark);
+    border-radius:999px;
+    padding:4px 9px;
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    gap:4px;
+    min-height:30px;
+    line-height:1;
+  }
+  .reaction-btn span{
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    color:#63697A;
+  }
+  .reaction-btn.active{background:var(--gold-soft); border-color:var(--gold);}
+  .reaction-btn.active span{color:#8a6400;}
+  .comment-btn{font-size:12px !important; padding:9px 14px !important; min-height:38px !important;}
+
   /* ---------- Chat ---------- */
   .chat-shell{
     display:flex;
@@ -594,6 +649,8 @@
     background:var(--card);
     box-shadow:var(--shadow-sm);
     align-self:flex-start;
+    overflow-wrap:break-word;
+    word-break:break-word;
   }
   .chat-bubble.me{
     align-self:flex-end;
@@ -614,6 +671,38 @@
     opacity:0.6;
     margin-top:4px;
   }
+  .chat-reply-quote{
+    font-size:11px;
+    opacity:0.8;
+    border-left:2px solid var(--gold);
+    padding-left:6px;
+    margin-bottom:4px;
+  }
+  .chat-reply-preview{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:8px 14px;
+    background:var(--gold-soft);
+    font-size:12px;
+    gap:8px;
+    color:#8a6400;
+  }
+  .chat-reply-preview a{font-weight:800; text-decoration:none;}
+  .chat-attachment-preview{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 14px;
+    background:var(--paper-dark);
+    font-size:12px;
+  }
+  .chat-attachment-preview img, .chat-attachment-preview video{
+    height:44px; width:44px; object-fit:cover; border-radius:8px;
+  }
+  .chat-attachment-preview .name{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .chat-attachment-preview a{font-weight:800; text-decoration:none; color:var(--red);}
+  .chat-media{max-width:220px; max-height:220px; border-radius:10px; display:block; margin:4px 0; background:#000;}
   .chat-input-row{
     display:flex;
     gap:8px;
@@ -634,6 +723,17 @@
     display:none;
   }
   .chat-bubble:hover .chat-del{display:block;}
+  .inline-link-btn{
+    background:none;
+    border:none;
+    padding:0;
+    font-size:10.5px;
+    font-weight:800;
+    color:var(--gold);
+    text-decoration:underline;
+    min-height:auto;
+  }
+  .chat-bubble.me .inline-link-btn{color:var(--gold-soft);}
 
   /* ---------- Gallery ---------- */
   .gallery-grid{
@@ -663,6 +763,11 @@
     display:block;
     margin-top:4px;
   }
+  .gallery-card .cap-actions{
+    padding:0 12px 12px;
+    display:flex;
+    justify-content:flex-end;
+  }
   .upload-progress{
     height:8px;
     background:var(--paper-dark);
@@ -680,6 +785,38 @@
   #photoPreviewWrap img, #avatarPreviewWrap img{
     max-width:160px; max-height:160px; border-radius:12px; object-fit:cover;
     box-shadow:var(--shadow-sm);
+  }
+
+  /* ---------- Comments modal ---------- */
+  .comment-item{
+    background:var(--paper);
+    border:1px solid var(--paper-dark);
+    border-radius:10px;
+    padding:10px 12px;
+    font-size:13.5px;
+  }
+  .comment-item .who-line{
+    font-size:11px;
+    font-weight:800;
+    color:var(--navy);
+    margin-bottom:2px;
+  }
+  .comment-item .time-line{
+    font-family:var(--font-mono);
+    font-size:10px;
+    color:#63697A;
+    margin-top:6px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .comment-reply-quote{
+    font-size:11px;
+    color:#63697A;
+    border-left:2px solid var(--gold);
+    padding-left:6px;
+    margin-bottom:4px;
   }
 
   /* ---------- Admin panel ---------- */
@@ -799,7 +936,9 @@
     font-size:26px;
     color:var(--navy);
     margin:0 0 10px;
-    line-height:1.2;
+    line-height:1.25;
+    overflow-wrap:break-word;
+    word-break:break-word;
   }
   .ann-view-meta{
     display:flex;
@@ -816,6 +955,8 @@
     font-size:15px;
     line-height:1.75;
     color:#1F2430;
+    overflow-wrap:break-word;
+    word-break:break-word;
   }
   .modal-close-row{display:flex; justify-content:flex-end; gap:8px; margin-top:16px; flex-wrap:wrap;}
 
@@ -847,9 +988,12 @@
     .content{padding:18px 16px 100px;}
     .panel-head h2{font-size:22px;}
     .board-grid{grid-template-columns:1fr; gap:18px;}
-    .pin-card{transform:none !important;}
+    .pin-card{transform:none !important; padding:18px 16px 14px;}
+    .pin-card h3{font-size:21px; line-height:1.25; margin:6px 0 12px;}
+    .pin-card p{font-size:15px; line-height:1.65;}
     .gallery-grid{grid-template-columns:repeat(2,1fr); gap:12px;}
     .chat-shell{height:calc(100vh - 260px); min-height:360px;}
+    .chat-bubble{max-width:86%;}
     .acct-row{padding:12px;}
     .acct-actions{width:100%; justify-content:flex-start;}
 
@@ -889,10 +1033,9 @@
     .tab-btn svg{width:20px;height:20px;}
     .tab-count{position:absolute; top:2px; right:10px;}
 
-    .modal-box{padding:20px; border-radius:14px; max-height:92vh;}
+    .modal-box{padding:18px; border-radius:14px; max-height:92vh;}
     .ann-view-title{font-size:21px;}
-    .pin-card h3{font-size:21px;}
-    .pin-card p{font-size:15px;}
+    .comment-list{max-height:200px;}
   }
   @media (max-width:400px){
     .gallery-grid{grid-template-columns:1fr 1fr;}
@@ -901,6 +1044,173 @@
   @media (prefers-reduced-motion: reduce){
     *{animation:none !important; transition:none !important;}
   }
+
+  /* ================= ANIMATIONS ================= */
+  @keyframes cardIn{
+    from{opacity:0; transform:translateY(14px) scale(.97);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+  @keyframes popIn{
+    0%{opacity:0; transform:scale(.85);}
+    60%{opacity:1; transform:scale(1.03);}
+    100%{opacity:1; transform:scale(1);}
+  }
+  @keyframes bubbleIn{
+    from{opacity:0; transform:translateY(10px) scale(.96);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+  @keyframes modalIn{
+    from{opacity:0; transform:translateY(16px) scale(.96);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+  @keyframes overlayIn{
+    from{opacity:0;}
+    to{opacity:1;}
+  }
+  @keyframes toastIn{
+    0%{opacity:0; transform:translateX(-50%) translateY(20px) scale(.95);}
+    70%{opacity:1; transform:translateX(-50%) translateY(-3px) scale(1.02);}
+    100%{opacity:1; transform:translateX(-50%) translateY(0) scale(1);}
+  }
+  @keyframes pulseDot{
+    0%{box-shadow:0 0 0 0 rgba(47,158,68,0.55);}
+    70%{box-shadow:0 0 0 7px rgba(47,158,68,0);}
+    100%{box-shadow:0 0 0 0 rgba(47,158,68,0);}
+  }
+  @keyframes tabIndicator{
+    from{transform:scaleX(0);}
+    to{transform:scaleX(1);}
+  }
+  @keyframes shimmerSweep{
+    0%{background-position:-200% 0;}
+    100%{background-position:200% 0;}
+  }
+  @keyframes floatHero{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-8px);}
+  }
+  @keyframes heroGlowPulse{
+    0%,100%{opacity:0.35;}
+    50%{opacity:0.6;}
+  }
+  @keyframes ribbonPop{
+    0%{transform:translateX(-50%) rotate(0) scale(0);}
+    60%{transform:translateX(0) rotate(0) scale(1.08);}
+    100%{transform:translateX(0) rotate(0) scale(1);}
+  }
+  @keyframes reactionPop{
+    0%{transform:scale(1);}
+    35%{transform:scale(1.35);}
+    60%{transform:scale(.92);}
+    100%{transform:scale(1);}
+  }
+  @keyframes shakeError{
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(-6px);}
+    40%{transform:translateX(5px);}
+    60%{transform:translateX(-4px);}
+    80%{transform:translateX(3px);}
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @keyframes checkPop{
+    0%{transform:scale(0) rotate(-10deg); opacity:0;}
+    70%{transform:scale(1.15) rotate(4deg); opacity:1;}
+    100%{transform:scale(1) rotate(0); opacity:1;}
+  }
+
+  body, .content, .panel, button, a{ }
+
+  .login-wrap{animation:modalIn .5s cubic-bezier(.2,.8,.2,1);}
+  .login-hero::after{animation:heroGlowPulse 5s ease-in-out infinite;}
+  .badge-tag{animation:cardIn .5s ease both;}
+  .login-hero h1{animation:cardIn .55s ease both; animation-delay:.05s;}
+  .login-hero p.school{animation:cardIn .55s ease both; animation-delay:.1s;}
+  .login-hero .tagline{animation:cardIn .55s ease both; animation-delay:.15s;}
+
+  .field{transition:border-color .18s ease, box-shadow .18s ease, transform .12s ease;}
+  .field:focus{box-shadow:0 0 0 4px rgba(27,42,74,0.08); transform:translateY(-1px);}
+  .login-error:not(:empty){animation:shakeError .4s ease;}
+
+  .role-btn, .auth-tab-btn, .acct-filter-btn, .tab-btn{
+    transition:all .2s cubic-bezier(.2,.8,.2,1);
+  }
+  .role-btn:active, .acct-filter-btn:active{transform:scale(.96);}
+
+  button{transition:transform .12s ease, box-shadow .12s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease;}
+  button:active{transform:scale(.96);}
+  .primary-btn:active{transform:translateY(0) scale(.97);}
+  .ghost-btn:hover{transform:translateY(-1px);}
+  .danger-btn:hover, .warn-btn:hover, .ok-btn:hover{filter:brightness(1.06); transform:translateY(-1px);}
+  .danger-btn, .warn-btn, .ok-btn{transition:transform .15s ease, filter .15s ease;}
+
+  .tab-btn{position:relative; overflow:hidden;}
+  .tab-btn.active::after{
+    content:"";
+    position:absolute; left:10%; right:10%; bottom:0;
+    height:3px; background:var(--gold); border-radius:3px 3px 0 0;
+    transform-origin:center;
+    animation:tabIndicator .28s cubic-bezier(.2,.8,.2,1);
+  }
+  @media (max-width:760px){
+    .tab-btn.active::after{ left:22%; right:22%; bottom:2px; border-radius:3px; }
+  }
+  .tab-btn svg{transition:transform .25s cubic-bezier(.34,1.56,.64,1);}
+  .tab-btn.active svg{transform:scale(1.12) translateY(-1px);}
+
+  .avatar-circle{transition:transform .2s ease;}
+  .avatar-circle:hover{transform:scale(1.08) rotate(-4deg);}
+  .logout-btn:hover{transform:translateY(-1px);}
+
+  .panel.active{animation:fadeIn .3s cubic-bezier(.2,.8,.2,1);}
+
+  .pin-card{
+    animation:cardIn .45s cubic-bezier(.2,.8,.2,1) both;
+    transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease;
+  }
+  .pin-card:hover{box-shadow:0 16px 34px rgba(16,28,51,0.18); transform:translateY(-4px) rotate(0deg) !important;}
+  .pin-card::before{transition:transform .2s ease;}
+  .pin-card:hover::before{transform:translateX(-50%) scale(1.15);}
+  .ribbon-pinned{animation:ribbonPop .5s cubic-bezier(.34,1.56,.64,1) both; animation-delay:.15s;}
+
+  .reaction-btn{transition:transform .15s cubic-bezier(.34,1.56,.64,1), background-color .15s ease, border-color .15s ease;}
+  .reaction-btn:active{transform:scale(.88);}
+  .reaction-btn.reacting{animation:reactionPop .38s cubic-bezier(.34,1.56,.64,1);}
+
+  .gallery-card{
+    animation:cardIn .4s cubic-bezier(.2,.8,.2,1) both;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .gallery-card:hover{transform:translateY(-5px); box-shadow:0 16px 30px rgba(16,28,51,0.18);}
+  .gallery-card img, .gallery-card video{transition:transform .35s ease;}
+  .gallery-card:hover img, .gallery-card:hover video{transform:scale(1.05);}
+
+  .chat-bubble{animation:bubbleIn .28s cubic-bezier(.2,.8,.2,1) both; transition:transform .15s ease;}
+  .chat-bubble:hover{transform:translateY(-1px);}
+  .chat-del{transition:transform .15s ease, opacity .15s ease; opacity:0; transform:scale(.7);}
+  .chat-bubble:hover .chat-del{display:block; opacity:1; transform:scale(1);}
+
+  .acct-row{animation:cardIn .3s ease both; transition:transform .15s ease, box-shadow .15s ease;}
+  .acct-row:hover{transform:translateX(2px); box-shadow:var(--shadow-sm);}
+  .status-badge{transition:transform .15s ease;}
+
+  .modal-overlay.show{animation:overlayIn .2s ease both;}
+  .modal-overlay.show .modal-box{animation:modalIn .28s cubic-bezier(.2,.8,.2,1) both;}
+
+  .toast.show{animation:toastIn .35s cubic-bezier(.2,.8,.2,1) both;}
+
+  #syncDot{transition:background-color .3s ease;}
+  #syncDot.pulse{animation:pulseDot 2s ease-out infinite;}
+
+  .empty-state{animation:cardIn .4s ease both;}
+  .empty-state .emoji{display:inline-block; animation:floatHero 3s ease-in-out infinite;}
+
+  .upload-progress .bar{transition:width .2s ease;}
+
+  .brand-mark{transition:transform .3s cubic-bezier(.34,1.56,.64,1);}
+  .brand:hover .brand-mark{transform:rotate(-8deg) scale(1.06);}
+
+  input[type="checkbox"]{transition:transform .12s ease;}
+  input[type="checkbox"]:active{transform:scale(.9);}
 </style>
 <!-- Firebase (real backend — works from any device/browser, no Claude dependency) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1113,9 +1423,13 @@
       </div>
       <div class="chat-shell">
         <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-reply-preview" id="chatReplyPreview" style="display:none;"></div>
+        <div class="chat-attachment-preview" id="chatAttachmentPreview" style="display:none;"></div>
         <div class="chat-input-row" id="chatInputRow">
+          <input type="file" id="chatFileInput" accept="image/*,video/*" style="display:none" onchange="handleChatAttachmentSelect(event)">
+          <button type="button" class="ghost-btn" title="Attach a photo or video" style="min-width:44px; padding:11px 12px;" onclick="document.getElementById('chatFileInput').click()">📎</button>
           <input class="field" id="chatInput" type="text" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter') sendChat()">
-          <button class="primary-btn" onclick="sendChat()">Send</button>
+          <button class="primary-btn" id="chatSendBtn" onclick="sendChat()">Send</button>
         </div>
         <div class="chat-readonly-note" id="chatReadonlyNote" style="display:none; padding:14px; text-align:center; font-size:12.5px; color:#63697A; background:var(--card); border-top:1px solid var(--paper-dark);">
           🔒 You've been muted by your Class Admin. You can still read the chat.
@@ -1234,6 +1548,31 @@ const ACCOUNT_WEBHOOK_URL = "https://discord.com/api/webhooks/152473944613690183
 const CONFIG_IS_PLACEHOLDER = firebaseConfig.apiKey === "YOUR_ACTUAL_API_KEY";
 const ADMIN_CODE = "TECHPRO2-ADMIN";
 const MAX_ACCOUNTS = 40; // hard cap on total accounts (any status) this section can hold
+const MAX_IMAGE_SIZE = 8 * 1024 * 1024;   // 8MB for photos
+const MAX_VIDEO_SIZE = 50 * 1024 * 1024;  // 50MB for videos
+/* If uploads keep failing with a generic error, the almost-always cause is Storage
+   security rules or a bucket that hasn't been created yet — not this code. In the
+   Firebase Console check: (1) Build > Storage > Get started has been run at least
+   once, (2) Storage > Rules allow authenticated read/write, e.g.:
+     rules_version = '2';
+     service firebase.storage {
+       match /b/{bucket}/o {
+         match /{allPaths=**} {
+           allow read: if true;
+           allow write: if request.auth != null
+             && request.resource.size < 50 * 1024 * 1024
+             && request.resource.contentType.matches('image/.*|video/.*');
+         }
+       }
+     }
+   (3) if you see a CORS error in the browser console, run:
+     gsutil cors set cors.json gs://YOUR_BUCKET_NAME
+   with a cors.json that allows your site's origin for GET/PUT/POST.
+   (4) If uploads just spin forever instead of failing fast, that's almost always
+   the Storage SDK silently retrying a blocked/failed request for its default
+   window (several minutes) before giving up. This file caps that retry window
+   (see setMaxUploadRetryTime below) and adds its own hard timeout so the UI
+   always recovers and tells you what to check. */
 const EMAIL_DOMAIN = "techpro2-announcements.app"; // fake domain so usernames can be used as logins
 let currentUser = null; // { id, name, username, role, status, muted, avatarColor, avatarUrl }
 
@@ -1243,6 +1582,14 @@ if(!CONFIG_IS_PLACEHOLDER){
   auth = firebase.auth();
   db = firebase.firestore();
   storage = firebase.storage();
+  // Cap the SDK's own internal retry windows so a blocked/failing upload
+  // (bad rules, missing bucket, CORS) fails fast instead of spinning for its
+  // default ~2-10 minutes. Our own uploadMediaFile() timeout below is the
+  // real safety net, but this keeps the SDK itself from masking errors.
+  try{
+    storage.setMaxUploadRetryTime(20000);
+    storage.setMaxOperationRetryTime(20000);
+  }catch(e){ /* older/newer SDKs may not expose these — safe to ignore */ }
 }
 
 function usernameToEmail(username){ return `${username}@${EMAIL_DOMAIN}`; }
@@ -1306,9 +1653,11 @@ function updateSyncBadge(state){
   const dot = document.getElementById('syncDot');
   const label = document.getElementById('syncLabel');
   if(!dot || !label) return;
+  dot.classList.remove('pulse');
   if(state === 'live'){
     dot.style.background = '#2F9E44';
     label.textContent = 'Live · synced for everyone';
+    requestAnimationFrame(()=>dot.classList.add('pulse'));
   } else if(state === 'connecting'){
     dot.style.background = '#F2B705';
     label.textContent = 'Connecting…';
@@ -1520,6 +1869,7 @@ function openProfileModal(){
     <div class="form-row">
       <label class="field-label">Profile photo <span class="hint">(optional)</span></label>
       <input class="field" id="p_avatarFile" type="file" accept="image/*" onchange="previewFile('p_avatarFile','avatarPreviewWrap','avatarPreview')">
+      <p class="hint">Images only, up to ${Math.round(MAX_IMAGE_SIZE/1024/1024)}MB.</p>
       <p class="hint">Pick a photo from your gallery or files. Leave blank to keep your current photo/color.</p>
       <div id="avatarPreviewWrap" style="display:${currentUser.avatarUrl ? 'block':'none'}; margin-top:8px;">
         <img id="avatarPreview" src="${escapeHtml(currentUser.avatarUrl||'')}">
@@ -1597,6 +1947,8 @@ function previewFile(inputId, wrapId, imgId){
   const img = document.getElementById(imgId);
   const file = input.files[0];
   if(!file){ return; }
+  if(!isImageFile(file)){ showToast('Please choose an image file for your profile photo.'); input.value = ''; return; }
+  if(file.size > MAX_IMAGE_SIZE){ showToast(`That photo is too large (max ${Math.round(MAX_IMAGE_SIZE/1024/1024)}MB).`); input.value = ''; return; }
   const reader = new FileReader();
   reader.onload = e => {
     img.src = e.target.result;
@@ -1605,12 +1957,101 @@ function previewFile(inputId, wrapId, imgId){
   reader.readAsDataURL(file);
 }
 
-async function uploadImageFile(file, folder){
-  const safeName = file.name.replace(/[^a-zA-Z0-9_.-]/g,'_');
-  const path = `${folder}/${currentUser.id}_${Date.now()}_${safeName}`;
-  const ref = storage.ref().child(path);
-  await ref.put(file);
-  return await ref.getDownloadURL();
+/* Photo/video preview for the gallery + chat attachment pickers — swaps in an
+   <img> or <video> element depending on what was actually selected. */
+function previewMediaFile(inputId, wrapId, mediaId){
+  const input = document.getElementById(inputId);
+  const wrap = document.getElementById(wrapId);
+  const file = input.files[0];
+  if(!file) return;
+  if(!isImageFile(file) && !isVideoFile(file)){ showToast('Please choose an image or video file.'); input.value = ''; return; }
+  const maxSize = isVideoFile(file) ? MAX_VIDEO_SIZE : MAX_IMAGE_SIZE;
+  if(file.size > maxSize){ showToast(`That file is too large (max ${Math.round(maxSize/1024/1024)}MB).`); input.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    wrap.innerHTML = isVideoFile(file)
+      ? `<video id="${mediaId}" src="${e.target.result}" controls style="max-width:220px;max-height:220px;border-radius:12px;"></video>`
+      : `<img id="${mediaId}" src="${e.target.result}" style="max-width:220px;max-height:220px;border-radius:12px;object-fit:cover;">`;
+    wrap.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function isImageFile(file){ return !!file && file.type && file.type.startsWith('image/'); }
+function isVideoFile(file){ return !!file && file.type && file.type.startsWith('video/'); }
+
+function friendlyStorageError(e){
+  const code = (e && e.code) || '';
+  if(e && e.message === 'upload-timeout') return 'Upload timed out. This usually means Firebase Storage rules are blocking the write, the Storage bucket was never created, or CORS is not configured for this site — check the setup notes near the top of this file\'s script section (or SETUP.md), then try again.';
+  if(code === 'storage/unauthorized') return 'Upload blocked by Storage security rules — see the setup notes near the top of this file (or SETUP.md) to allow uploads.';
+  if(code === 'storage/unauthenticated') return 'You need to be logged in to upload.';
+  if(code === 'storage/canceled') return 'Upload was canceled.';
+  if(code === 'storage/quota-exceeded') return 'Storage quota exceeded for this project.';
+  if(code === 'storage/retry-limit-exceeded') return 'Upload timed out — check your internet connection, Storage rules, and CORS setup, then try again.';
+  if(code === 'storage/unknown') return 'Upload failed (storage/unknown) — this is usually a CORS issue or Storage not being enabled yet. See the setup notes near the top of this file.';
+  if(code === 'storage/object-not-found') return 'Upload succeeded but the file could not be found afterward — please try again.';
+  return (e && e.message) ? e.message : 'Upload failed — check your connection.';
+}
+
+/* Generic uploader for photos AND videos, with progress reporting, proper
+   error propagation, AND a hard client-side timeout. Firebase's own upload
+   task can otherwise retry silently in the background for minutes when
+   Storage rules/CORS/bucket setup are wrong, which is what made uploads look
+   "stuck" — this guarantees the UI always gets an answer within timeoutMs. */
+function uploadMediaFile(file, folder, onProgress, timeoutMs){
+  return new Promise((resolve, reject) => {
+    if(!storage){ reject(new Error('Storage is not configured yet — see SETUP.md.')); return; }
+    let settled = false;
+    let task;
+    const limit = timeoutMs || (isVideoFile(file) ? 60000 : 30000);
+
+    const timer = setTimeout(() => {
+      if(settled) return;
+      settled = true;
+      try{ if(task) task.cancel(); }catch(cancelErr){ /* ignore */ }
+      reject(Object.assign(new Error('upload-timeout'), { message: 'upload-timeout' }));
+    }, limit);
+
+    try{
+      const safeName = file.name.replace(/[^a-zA-Z0-9_.-]/g,'_');
+      const path = `${folder}/${currentUser.id}_${Date.now()}_${safeName}`;
+      const ref = storage.ref().child(path);
+      task = ref.put(file, { contentType: file.type || undefined });
+      task.on('state_changed',
+        snap => {
+          if(onProgress && snap.totalBytes){
+            onProgress(Math.round((snap.bytesTransferred / snap.totalBytes) * 100));
+          }
+        },
+        err => {
+          if(settled) return;
+          settled = true;
+          clearTimeout(timer);
+          reject(err);
+        },
+        () => {
+          if(settled) return;
+          ref.getDownloadURL().then(url => {
+            if(settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(url);
+          }).catch(err => {
+            if(settled) return;
+            settled = true;
+            clearTimeout(timer);
+            reject(err);
+          });
+        }
+      );
+    }catch(e){
+      if(!settled){
+        settled = true;
+        clearTimeout(timer);
+        reject(e);
+      }
+    }
+  });
 }
 
 async function submitProfile(){
@@ -1633,7 +2074,8 @@ async function submitProfile(){
     if(pw1.length < 8){ errEl.textContent = 'New password must be at least 8 characters.'; return; }
     if(pw1 !== pw2){ errEl.textContent = 'New passwords do not match.'; return; }
   }
-  if(avatarFile && avatarFile.size > 8*1024*1024){ errEl.textContent = 'Photo is too large (max 8MB).'; return; }
+  if(avatarFile && !isImageFile(avatarFile)){ errEl.textContent = 'Profile photo must be an image file.'; return; }
+  if(avatarFile && avatarFile.size > MAX_IMAGE_SIZE){ errEl.textContent = `Photo is too large (max ${Math.round(MAX_IMAGE_SIZE/1024/1024)}MB).`; return; }
 
   const usernameChanged = newUsername !== currentUser.username;
   const passwordChanged = !!pw1;
@@ -1684,7 +2126,16 @@ async function submitProfile(){
     let newAvatarUrl = currentUser.avatarUrl || '';
     if(avatarFile){
       showToast('Uploading photo…');
-      newAvatarUrl = await uploadImageFile(avatarFile, 'avatars');
+      btn.textContent = 'Uploading photo…';
+      try{
+        newAvatarUrl = await uploadMediaFile(avatarFile, 'avatars');
+      }catch(uploadErr){
+        console.error('Avatar upload failed:', uploadErr);
+        errEl.textContent = friendlyStorageError(uploadErr);
+        btn.disabled = false;
+        btn.textContent = 'Save Changes';
+        return;
+      }
     } else if(removePhoto){
       newAvatarUrl = '';
     }
@@ -1756,6 +2207,8 @@ function enterApp(){
   listenReminders();
   listenGallery();
   listenChat();
+  listenComments();
+  listenReactions();
   if(isAdmin){
     listenStats();
     listenUsers();
@@ -1775,6 +2228,182 @@ function showPanel(name){
   document.querySelector(`.tab-btn[data-panel="${name}"]`).classList.add('active');
 }
 
+/* ============ REACTIONS (live, shared across announcements/reminders/chat) ============ */
+const REACTION_TYPES = [
+  {key:'like',  emoji:'👍'},
+  {key:'happy', emoji:'😄'},
+  {key:'sad',   emoji:'😢'},
+  {key:'care',  emoji:'🥰'},
+  {key:'heart', emoji:'❤️'},
+  {key:'angry', emoji:'😠'}
+];
+
+function listenReactions(){
+  const unsub = db.collection('reactions').onSnapshot(snap => {
+    window.__allReactions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if(window.__anns) renderAnnouncements(window.__anns);
+    if(window.__reminders) renderReminders(window.__reminders);
+    if(window.__chatMsgs) renderChat(window.__chatMsgs);
+  }, err => console.error(err));
+  listeners.push(unsub);
+}
+
+function getReactionsFor(type, itemId){
+  return (window.__allReactions || []).filter(r => r.type === type && r.itemId === itemId);
+}
+
+function renderReactionBar(type, itemId){
+  const reactions = getReactionsFor(type, itemId);
+  const mine = reactions.find(r => r.uid === currentUser.id);
+  return `<div class="reaction-bar" onclick="event.stopPropagation()">
+    ${REACTION_TYPES.map(rt => {
+      const count = reactions.filter(r => r.reaction === rt.key).length;
+      const active = mine && mine.reaction === rt.key;
+      return `<button type="button" class="reaction-btn ${active ? 'active' : ''}" onclick="toggleReaction('${type}','${itemId}','${rt.key}', event)" title="${rt.key}">${rt.emoji}${count > 0 ? ` <span>${count}</span>` : ''}</button>`;
+    }).join('')}
+  </div>`;
+}
+
+async function toggleReaction(type, itemId, key, evt){
+  const btn = (evt && evt.currentTarget) || (window.event && window.event.currentTarget);
+  if(btn){
+    btn.classList.remove('reacting');
+    void btn.offsetWidth; // restart animation
+    btn.classList.add('reacting');
+  }
+  const docId = `${type}_${itemId}_${currentUser.id}`;
+  const existing = getReactionsFor(type, itemId).find(r => r.uid === currentUser.id);
+  try{
+    if(existing && existing.reaction === key){
+      await db.collection('reactions').doc(docId).delete();
+    } else {
+      await db.collection('reactions').doc(docId).set({
+        type, itemId,
+        uid: currentUser.id,
+        name: currentUser.name,
+        reaction: key,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+  }catch(e){ showToast('Could not react — check your connection.'); }
+}
+
+/* ============ COMMENTS (live, shared across announcements/reminders/gallery) ============ */
+let activeCommentContext = null; // { parentType, parentId }
+let replyToComment = null;       // { id, name, text }
+
+function listenComments(){
+  const unsub = db.collection('comments').onSnapshot(snap => {
+    window.__allComments = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if(activeCommentContext) renderCommentsModal();
+    if(window.__anns) renderAnnouncements(window.__anns);
+    if(window.__reminders) renderReminders(window.__reminders);
+    if(window.__gallery) renderGallery(window.__gallery);
+  }, err => console.error(err));
+  listeners.push(unsub);
+}
+
+function getComments(parentType, parentId){
+  return (window.__allComments || [])
+    .filter(c => c.parentType === parentType && c.parentId === parentId)
+    .sort((a,b) => (a.createdAt && a.createdAt.seconds || 0) - (b.createdAt && b.createdAt.seconds || 0));
+}
+function getCommentCount(parentType, parentId){
+  return getComments(parentType, parentId).length;
+}
+function getParentTitle(parentType, parentId){
+  const list = parentType === 'announcements' ? window.__anns : parentType === 'reminders' ? window.__reminders : window.__gallery;
+  const item = (list || []).find(x => x.id === parentId);
+  if(!item) return 'this post';
+  return parentType === 'gallery' ? (item.caption || 'Photo') : (item.title || 'Untitled');
+}
+
+function openCommentsModal(parentType, parentId){
+  activeCommentContext = { parentType, parentId };
+  replyToComment = null;
+  renderCommentsModal();
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function renderCommentsModal(){
+  if(!activeCommentContext) return;
+  const { parentType, parentId } = activeCommentContext;
+  const list = getComments(parentType, parentId);
+  document.getElementById('modalBox').style.maxWidth = '560px';
+  document.getElementById('modalBox').innerHTML = `
+    <h3>💬 Comments — ${escapeHtml(getParentTitle(parentType, parentId))}</h3>
+    <div id="commentsListWrap" style="max-height:320px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+      ${list.length === 0 ? `<p class="hint">No comments yet — be the first to comment!</p>` : list.map(c => `
+        <div class="comment-item">
+          ${c.replyToName ? `<div class="comment-reply-quote">↪ Replying to <b>${escapeHtml(c.replyToName)}</b>: ${escapeHtml(truncateText(c.replyToText || '', 60))}</div>` : ''}
+          <div class="who-line">${escapeHtml(c.authorName)}${c.role === 'admin' ? ' · Admin' : ''}</div>
+          <div>${escapeHtml(c.text)}</div>
+          <div class="time-line">
+            <span>${escapeHtml(fmtTime(c.createdAt))}</span>
+            <button type="button" class="inline-link-btn" onclick="setReplyToComment('${c.id}')">Reply</button>
+            ${(currentUser.role === 'admin' || c.authorId === currentUser.id) ? `<button type="button" class="inline-link-btn" style="color:var(--red)" onclick="deleteComment('${c.id}')">Delete</button>` : ''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    ${replyToComment ? `<div style="font-size:12px;background:var(--gold-soft);color:#8a6400;padding:6px 10px;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;">
+      <span>Replying to <b>${escapeHtml(replyToComment.name)}</b></span>
+      <a href="#" onclick="cancelReplyToComment(); return false;" style="font-weight:800;">✕</a>
+    </div>` : ''}
+    <div style="display:flex; gap:8px;">
+      <input class="field" id="commentInput" placeholder="Write a comment…" maxlength="500" onkeydown="if(event.key==='Enter') submitComment()">
+      <button class="primary-btn" onclick="submitComment()">Send</button>
+    </div>
+    <div class="modal-close-row"><button class="ghost-btn" onclick="closeModal(); activeCommentContext=null; replyToComment=null;">Close</button></div>
+  `;
+  const wrap = document.getElementById('commentsListWrap');
+  if(wrap) wrap.scrollTop = wrap.scrollHeight;
+}
+
+function setReplyToComment(id){
+  if(!activeCommentContext) return;
+  const list = getComments(activeCommentContext.parentType, activeCommentContext.parentId);
+  const c = list.find(x => x.id === id);
+  if(!c) return;
+  replyToComment = { id: c.id, name: c.authorName, text: c.text };
+  renderCommentsModal();
+  const input = document.getElementById('commentInput');
+  if(input) input.focus();
+}
+function cancelReplyToComment(){
+  replyToComment = null;
+  renderCommentsModal();
+}
+
+async function submitComment(){
+  if(!activeCommentContext) return;
+  const input = document.getElementById('commentInput');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+  try{
+    await db.collection('comments').add({
+      parentType: activeCommentContext.parentType,
+      parentId: activeCommentContext.parentId,
+      text,
+      authorId: currentUser.id,
+      authorName: currentUser.name,
+      role: currentUser.role,
+      replyToId: replyToComment ? replyToComment.id : null,
+      replyToName: replyToComment ? replyToComment.name : null,
+      replyToText: replyToComment ? replyToComment.text : null,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    replyToComment = null;
+  }catch(e){ showToast('Could not post comment — check your connection.'); }
+}
+
+async function deleteComment(id){
+  try{
+    await db.collection('comments').doc(id).delete();
+  }catch(e){ showToast('Could not delete comment.'); }
+}
+
 /* ============ ANNOUNCEMENTS (live) ============ */
 function listenAnnouncements(){
   const unsub = db.collection('announcements').orderBy('createdAt','desc')
@@ -1787,6 +2416,7 @@ function listenAnnouncements(){
 }
 
 function renderAnnouncements(list){
+  window.__anns = list;
   const grid = document.getElementById('announcementsGrid');
   if(list.length === 0){
     grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
@@ -1796,9 +2426,8 @@ function renderAnnouncements(list){
     </div>`;
     return;
   }
-  window.__anns = list;
-  grid.innerHTML = list.map(a => `
-    <div class="pin-card" style="cursor:pointer" onclick="openAnnouncementView('${a.id}')">
+  grid.innerHTML = list.map((a, i) => `
+    <div class="pin-card" style="cursor:pointer; animation-delay:${Math.min(i,10)*0.04}s" onclick="openAnnouncementView('${a.id}')">
       ${a.pinned ? '<div class="ribbon-pinned">PINNED</div>' : ''}
       <h3><span class="hl">${escapeHtml(a.title)}</span></h3>
       <p>${escapeHtml(truncateText(a.content, 140))}</p>
@@ -1806,7 +2435,11 @@ function renderAnnouncements(list){
         <span>${escapeHtml(a.author || 'Adviser')}</span>
         <span>${escapeHtml(fmtDate(a.createdAt))}</span>
       </div>
-      ${currentUser.role==='admin' ? `<div class="card-btn-row"><button class="danger-btn" onclick="event.stopPropagation(); deleteItem('announcements','${a.id}')">Delete</button></div>` : ''}
+      ${renderReactionBar('announcements', a.id)}
+      <div class="card-btn-row">
+        <button type="button" class="ghost-btn comment-btn" onclick="event.stopPropagation(); openCommentsModal('announcements','${a.id}')">💬 Comments${getCommentCount('announcements', a.id) > 0 ? ` (${getCommentCount('announcements', a.id)})` : ''}</button>
+        ${currentUser.role==='admin' ? `<button class="danger-btn" onclick="event.stopPropagation(); deleteItem('announcements','${a.id}')">Delete</button>` : ''}
+      </div>
     </div>
   `).join('');
 }
@@ -1823,6 +2456,7 @@ function listenReminders(){
 }
 
 function renderReminders(list){
+  window.__reminders = list;
   const grid = document.getElementById('remindersGrid');
   if(list.length === 0){
     grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
@@ -1832,15 +2466,19 @@ function renderReminders(list){
     </div>`;
     return;
   }
-  grid.innerHTML = list.map(r => `
-    <div class="pin-card reminder">
+  grid.innerHTML = list.map((r, i) => `
+    <div class="pin-card reminder" style="animation-delay:${Math.min(i,10)*0.04}s">
       <h3><span class="hl">${escapeHtml(r.title)}</span></h3>
       <p>${escapeHtml(r.details)}</p>
       <div class="pin-meta">
         <span class="priority-tag priority-${r.priority || 'Medium'}">${escapeHtml(r.priority || 'Medium')}</span>
         <span>Due: ${escapeHtml(r.dueDate || 'TBA')}</span>
       </div>
-      ${currentUser.role==='admin' ? `<div class="card-btn-row"><button class="danger-btn" onclick="deleteItem('reminders','${r.id}')">Delete</button></div>` : ''}
+      ${renderReactionBar('reminders', r.id)}
+      <div class="card-btn-row">
+        <button type="button" class="ghost-btn comment-btn" onclick="openCommentsModal('reminders','${r.id}')">💬 Comments${getCommentCount('reminders', r.id) > 0 ? ` (${getCommentCount('reminders', r.id)})` : ''}</button>
+        ${currentUser.role==='admin' ? `<button class="danger-btn" onclick="deleteItem('reminders','${r.id}')">Delete</button>` : ''}
+      </div>
     </div>
   `).join('');
 }
@@ -1854,6 +2492,9 @@ async function deleteItem(collection, id){
 }
 
 /* ============ CHAT (live, public — everyone can post unless muted) ============ */
+let replyToChat = null; // { id, name, text }
+let pendingChatAttachment = null; // { file, previewUrl, kind: 'image'|'video' }
+
 function listenChat(){
   const unsub = db.collection('chat_messages').orderBy('createdAt').limitToLast(300)
     .onSnapshot(snap => {
@@ -1864,6 +2505,7 @@ function listenChat(){
 }
 
 function renderChat(list){
+  window.__chatMsgs = list;
   const wrap = document.getElementById('chatMessages');
   if(list.length === 0){
     wrap.innerHTML = `<div class="empty-state"><span class="emoji">💬</span><h4>No messages yet</h4><p>Say hi to your blockmates!</p></div>`;
@@ -1873,9 +2515,15 @@ function renderChat(list){
     const mine = m.uid === currentUser.id;
     const canDelete = currentUser.role === 'admin' || mine;
     return `<div class="chat-bubble ${mine?'me':''} ${m.role==='admin'?'admin-msg':''}">
+      ${m.replyToId ? `<div class="chat-reply-quote">↪ ${escapeHtml(m.replyToName || '')}: ${escapeHtml(truncateText(m.replyToText || '', 50))}</div>` : ''}
       <div class="who-line">${escapeHtml(m.name)}${m.role==='admin' ? ' · Admin' : ''}</div>
-      ${escapeHtml(m.text)}
+      ${m.mediaUrl ? (m.mediaType === 'video'
+        ? `<video src="${escapeHtml(m.mediaUrl)}" controls class="chat-media"></video>`
+        : `<img src="${escapeHtml(m.mediaUrl)}" alt="attachment" class="chat-media" onerror="this.src='https://placehold.co/300x200/1B2A4A/F2B705?text=Image+not+found'">`) : ''}
+      ${escapeHtml(m.text || '')}
+      ${renderReactionBar('chat_messages', m.id)}
       <div class="time-line">${escapeHtml(fmtTime(m.createdAt))}
+        <button type="button" class="inline-link-btn" style="margin-left:6px" onclick="setReplyToChat('${m.id}')">Reply</button>
         ${canDelete ? `<button class="danger-btn" style="margin-left:6px;padding:2px 8px" onclick="deleteChat('${m.id}')">${mine ? 'Unsend' : 'Delete'}</button>` : ''}
       </div>
     </div>`;
@@ -1883,20 +2531,117 @@ function renderChat(list){
   wrap.scrollTop = wrap.scrollHeight;
 }
 
+function setReplyToChat(id){
+  const m = (window.__chatMsgs || []).find(x => x.id === id);
+  if(!m) return;
+  replyToChat = { id: m.id, name: m.name, text: m.text };
+  renderChatReplyPreview();
+  const input = document.getElementById('chatInput');
+  if(input) input.focus();
+}
+function cancelReplyToChat(){
+  replyToChat = null;
+  renderChatReplyPreview();
+}
+function renderChatReplyPreview(){
+  const el = document.getElementById('chatReplyPreview');
+  if(!el) return;
+  if(replyToChat){
+    el.style.display = 'flex';
+    el.innerHTML = `<span>Replying to <b>${escapeHtml(replyToChat.name)}</b>: ${escapeHtml(truncateText(replyToChat.text, 50))}</span><a href="#" onclick="cancelReplyToChat(); return false;">✕</a>`;
+  } else {
+    el.style.display = 'none';
+    el.innerHTML = '';
+  }
+}
+
+function handleChatAttachmentSelect(event){
+  const input = event.target;
+  const file = input.files[0];
+  if(!file) return;
+  if(!isImageFile(file) && !isVideoFile(file)){
+    showToast('Please choose an image or video file.');
+    input.value = '';
+    return;
+  }
+  const maxSize = isVideoFile(file) ? MAX_VIDEO_SIZE : MAX_IMAGE_SIZE;
+  if(file.size > maxSize){
+    showToast(`That file is too large (max ${Math.round(maxSize/1024/1024)}MB).`);
+    input.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = e => {
+    pendingChatAttachment = { file, previewUrl: e.target.result, kind: isVideoFile(file) ? 'video' : 'image' };
+    renderChatAttachmentPreview();
+  };
+  reader.readAsDataURL(file);
+}
+
+function cancelChatAttachment(){
+  pendingChatAttachment = null;
+  document.getElementById('chatFileInput').value = '';
+  renderChatAttachmentPreview();
+}
+
+function renderChatAttachmentPreview(){
+  const el = document.getElementById('chatAttachmentPreview');
+  if(!el) return;
+  if(pendingChatAttachment){
+    el.style.display = 'flex';
+    el.innerHTML = pendingChatAttachment.kind === 'video'
+      ? `<video src="${pendingChatAttachment.previewUrl}"></video><span class="name">${escapeHtml(pendingChatAttachment.file.name)}</span><a href="#" onclick="cancelChatAttachment(); return false;">✕</a>`
+      : `<img src="${pendingChatAttachment.previewUrl}"><span class="name">${escapeHtml(pendingChatAttachment.file.name)}</span><a href="#" onclick="cancelChatAttachment(); return false;">✕</a>`;
+  } else {
+    el.style.display = 'none';
+    el.innerHTML = '';
+  }
+}
+
 async function sendChat(){
   if(currentUser.muted && currentUser.role !== 'admin'){ showToast('You are muted and cannot send messages.'); return; }
   const input = document.getElementById('chatInput');
   const text = input.value.trim();
-  if(!text) return;
+  const attachment = pendingChatAttachment;
+  if(!text && !attachment) return;
+
+  const sendBtn = document.getElementById('chatSendBtn');
   input.value = '';
+  let mediaUrl = '', mediaType = '';
+
+  if(attachment){
+    if(!storage){ showToast('Storage is not configured yet — see SETUP.md.'); input.value = text; return; }
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Uploading…';
+    try{
+      mediaUrl = await uploadMediaFile(attachment.file, 'chat_uploads');
+      mediaType = attachment.kind;
+    }catch(e){
+      showToast(friendlyStorageError(e));
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'Send';
+      input.value = text;
+      return;
+    }
+    sendBtn.disabled = false;
+    sendBtn.textContent = 'Send';
+  }
+
   try{
     await db.collection('chat_messages').add({
       name: currentUser.name,
       uid: currentUser.id,
       role: currentUser.role,
       text,
+      mediaUrl, mediaType,
+      replyToId: replyToChat ? replyToChat.id : null,
+      replyToName: replyToChat ? replyToChat.name : null,
+      replyToText: replyToChat ? replyToChat.text : null,
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
+    replyToChat = null;
+    renderChatReplyPreview();
+    cancelChatAttachment();
   }catch(e){ showToast('Message failed to send — check your connection.'); }
 }
 
@@ -1917,17 +2662,23 @@ function listenGallery(){
 }
 
 function renderGallery(list){
+  window.__gallery = list;
   const grid = document.getElementById('galleryGrid');
   if(list.length === 0){
     grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><span class="emoji">🖼️</span><h4>No photos yet</h4><p>Add the first class photo!</p></div>`;
     return;
   }
-  grid.innerHTML = list.map(g => `
-    <div class="gallery-card">
-      <img src="${escapeHtml(g.url)}" alt="${escapeHtml(g.caption)}" onerror="this.src='https://placehold.co/400x300/1B2A4A/F2B705?text=Image+not+found'">
+  grid.innerHTML = list.map((g, i) => `
+    <div class="gallery-card" style="animation-delay:${Math.min(i,12)*0.035}s">
+      ${g.type === 'video'
+        ? `<video src="${escapeHtml(g.url)}" controls style="width:100%;height:150px;object-fit:cover;background:#000;display:block;"></video>`
+        : `<img src="${escapeHtml(g.url)}" alt="${escapeHtml(g.caption)}" onerror="this.src='https://placehold.co/400x300/1B2A4A/F2B705?text=Image+not+found'">`}
       <div class="cap">
         ${escapeHtml(g.caption || 'Untitled')}
         <span class="by">by ${escapeHtml(g.addedBy)} ${(currentUser.role==='admin' || g.addedById===currentUser.id) ? `· <a href="#" onclick="deleteItem('gallery','${g.id}'); return false;" style="color:var(--red)">delete</a>` : ''}</span>
+      </div>
+      <div class="cap-actions">
+        <button type="button" class="ghost-btn comment-btn" onclick="openCommentsModal('gallery','${g.id}')">💬 Comments${getCommentCount('gallery', g.id) > 0 ? ` (${getCommentCount('gallery', g.id)})` : ''}</button>
       </div>
     </div>
   `).join('');
@@ -2086,7 +2837,9 @@ function openAnnouncementView(id){
         <span>🗓️ ${escapeHtml(fmtDate(a.createdAt))}</span>
       </div>
       <div class="ann-view-body">${escapeHtml(a.content).replace(/\n/g,'<br>')}</div>
+      ${renderReactionBar('announcements', a.id)}
       <div class="modal-close-row">
+        <button class="ghost-btn" onclick="closeModal(); openCommentsModal('announcements','${a.id}')">💬 Comments${getCommentCount('announcements', a.id) > 0 ? ` (${getCommentCount('announcements', a.id)})` : ''}</button>
         ${currentUser.role==='admin' ? `<button class="danger-btn" onclick="deleteItem('announcements','${a.id}'); closeModal();">Delete</button>` : ''}
         <button class="primary-btn" onclick="closeModal()">Close</button>
       </div>
@@ -2096,9 +2849,23 @@ function openAnnouncementView(id){
 }
 
 function closeModal(){
-  document.getElementById('modalOverlay').classList.remove('show');
-  document.getElementById('modalBox').innerHTML = '';
-  document.getElementById('modalBox').style.maxWidth = '';
+  const overlay = document.getElementById('modalOverlay');
+  const box = document.getElementById('modalBox');
+  overlay.style.transition = 'opacity .18s ease';
+  box.style.transition = 'opacity .18s ease, transform .18s ease';
+  overlay.style.opacity = '0';
+  box.style.opacity = '0';
+  box.style.transform = 'translateY(10px) scale(.97)';
+  setTimeout(() => {
+    overlay.classList.remove('show');
+    overlay.style.opacity = '';
+    overlay.style.transition = '';
+    box.style.opacity = '';
+    box.style.transform = '';
+    box.style.transition = '';
+    box.innerHTML = '';
+    box.style.maxWidth = '';
+  }, 160);
 }
 
 function openAddModal(type){
@@ -2223,34 +2990,38 @@ async function submitImport(type){
 
 function openAddPhotoModal(){
   document.getElementById('modalBox').innerHTML = `
-    <h3>🖼️ Add a Photo</h3>
+    <h3>🖼️ Add a Photo or Video</h3>
     <div class="form-row">
-      <label class="field-label">Photo</label>
-      <input class="field" id="m_photo_file" type="file" accept="image/*" onchange="previewFile('m_photo_file','photoPreviewWrap','photoPreview')">
-      <p class="hint">Choose from your gallery/photo library or browse your files — up to 8MB.</p>
+      <label class="field-label">Photo or video</label>
+      <input class="field" id="m_photo_file" type="file" accept="image/*,video/*" onchange="previewMediaFile('m_photo_file','photoPreviewWrap','photoPreview')">
+      <p class="hint">Choose from your gallery/files. Photos up to ${Math.round(MAX_IMAGE_SIZE/1024/1024)}MB, videos up to ${Math.round(MAX_VIDEO_SIZE/1024/1024)}MB.</p>
     </div>
-    <div class="form-row" id="photoPreviewWrap" style="display:none;">
-      <img id="photoPreview">
-    </div>
+    <div class="form-row" id="photoPreviewWrap" style="display:none;"></div>
     <div class="form-row">
       <label class="field-label">Caption</label>
       <input class="field" id="m_photo_cap" placeholder="e.g. Foundation Day rehearsal">
     </div>
     <div class="upload-progress" id="photoUploadBar"><div class="bar" id="photoUploadBarFill"></div></div>
+    <div class="login-error" id="photoError"></div>
     <div class="modal-close-row">
       <button class="ghost-btn" onclick="closeModal()">Cancel</button>
-      <button class="primary-btn" id="photoSubmitBtn" onclick="submitPhoto()">Add Photo</button>
+      <button class="primary-btn" id="photoSubmitBtn" onclick="submitPhoto()">Add to Gallery</button>
     </div>
   `;
   document.getElementById('modalOverlay').classList.add('show');
 }
 
 async function submitPhoto(){
+  const errEl = document.getElementById('photoError');
+  errEl.textContent = '';
   const fileInput = document.getElementById('m_photo_file');
   const cap = document.getElementById('m_photo_cap').value.trim();
   const file = fileInput.files[0];
-  if(!file){ showToast('Please choose a photo from your gallery or files.'); return; }
-  if(file.size > 8*1024*1024){ showToast('That photo is too large (max 8MB).'); return; }
+  if(!file){ showToast('Please choose a photo or video from your gallery or files.'); return; }
+  if(!isImageFile(file) && !isVideoFile(file)){ errEl.textContent = 'Please choose an image or video file.'; return; }
+  const maxSize = isVideoFile(file) ? MAX_VIDEO_SIZE : MAX_IMAGE_SIZE;
+  if(file.size > maxSize){ errEl.textContent = `That file is too large (max ${Math.round(maxSize/1024/1024)}MB).`; return; }
+  if(!storage){ errEl.textContent = 'Storage is not configured yet — see SETUP.md.'; return; }
 
   const btn = document.getElementById('photoSubmitBtn');
   const barWrap = document.getElementById('photoUploadBar');
@@ -2258,28 +3029,23 @@ async function submitPhoto(){
   btn.disabled = true;
   btn.textContent = 'Uploading…';
   barWrap.style.display = 'block';
+  barFill.style.width = '0%';
 
   try{
-    const safeName = file.name.replace(/[^a-zA-Z0-9_.-]/g,'_');
-    const path = `gallery/${currentUser.id}_${Date.now()}_${safeName}`;
-    const ref = storage.ref().child(path);
-    const task = ref.put(file);
-    task.on('state_changed', snap => {
-      const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
-      barFill.style.width = pct + '%';
-    });
-    await task;
-    const url = await ref.getDownloadURL();
+    const url = await uploadMediaFile(file, 'gallery', pct => { barFill.style.width = pct + '%'; });
     await db.collection('gallery').add({
-      url, caption: cap, addedBy: currentUser.name, addedById: currentUser.id,
+      url, caption: cap,
+      type: isVideoFile(file) ? 'video' : 'image',
+      addedBy: currentUser.name, addedById: currentUser.id,
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
     closeModal();
-    showToast('Photo added!');
+    showToast(isVideoFile(file) ? 'Video added!' : 'Photo added!');
   }catch(e){
-    showToast('Upload failed — check your connection.');
+    console.error('Gallery upload failed:', e);
+    errEl.textContent = friendlyStorageError(e);
     btn.disabled = false;
-    btn.textContent = 'Add Photo';
+    btn.textContent = 'Add to Gallery';
   }
 }
 
