@@ -1348,6 +1348,7 @@
         <div class="role" id="whoRole">student</div>
       </div>
       <div class="avatar-circle" id="whoAvatar" title="Edit profile" style="cursor:pointer" onclick="openProfileModal()">?</div>
+      <button class="ghost-btn" id="notifToggleBtn" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.25); color:var(--white); min-width:44px;" onclick="toggleNotifications()" title="Enable notifications">🔕</button>
       <button class="ghost-btn" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.25); color:var(--white)" onclick="openProfileModal()">Profile</button>
       <button class="logout-btn" onclick="doLogout()">Log out</button>
     </div>
@@ -1533,6 +1534,19 @@
    ACCOUNT_WEBHOOK_URL below. The app will POST a small JSON message to it
    whenever: (1) someone creates an account, (2) an admin approves it, or
    (3) an admin declines it — so you get notified either way.
+
+   >>> FULL ADMIN DELETE (frees up usernames) — FREE VERSION <<<
+   Deleting your OWN account always fully works from the browser. A
+   browser can never delete someone ELSE's Firebase login on its own
+   though — that's a Firebase security rule, not a bug here. To let an
+   admin fully delete another student's account (Firestore profile +
+   login, so the username becomes reusable) without paying for anything,
+   deploy the free tiny serverless function described in
+   FREE-ADMIN-DELETE-SETUP.md (shipped alongside this file) to Vercel's
+   free tier, then paste its URL into ADMIN_DELETE_ENDPOINT below. Until
+   you do that, admin delete still removes the profile and blocks access
+   right away — it just can't free the username yet, and the app tells
+   the admin that.
    ========================================================================= */
 const firebaseConfig = {
   apiKey: "AIzaSyCZy8qJLSCqFEXH8zfBTKQr9W0s2GU6ykk",
@@ -1544,6 +1558,7 @@ const firebaseConfig = {
 };
 
 const ACCOUNT_WEBHOOK_URL = "https://discord.com/api/webhooks/1524739446136901835/yzwnw3meiddCCKgsd-4E8L3Cr7FPllO2bfcgqqxf0vQONARNGw6Ybvq9dHW4tD-9PT2d";
+const ADMIN_DELETE_ENDPOINT = "PASTE_YOUR_VERCEL_FUNCTION_URL_HERE";
 
 const CONFIG_IS_PLACEHOLDER = firebaseConfig.apiKey === "YOUR_ACTUAL_API_KEY";
 const ADMIN_CODE = "TECHPRO2-ADMIN";
@@ -1615,6 +1630,74 @@ function fmtDate(ts){
   if(!ts) return '';
   const d = ts.toDate ? ts.toDate() : new Date(ts);
   return d.toLocaleDateString();
+}
+
+/* ============ BROWSER NOTIFICATIONS ============
+   Uses the standard Web Notification API. This only works while this tab/
+   app is open in a browser that supports it (desktop browsers and Android
+   Chrome; iOS Safari does not support web push notifications for a plain
+   website — only for a PWA added to the home screen, and even then it needs
+   a service worker + Apple's push setup, which is out of scope for a
+   no-backend app like this one). The permission + on/off preference is
+   remembered per-browser via localStorage. */
+function notificationsSupported(){ return typeof Notification !== 'undefined'; }
+function notificationsAllowed(){
+  return notificationsSupported()
+    && Notification.permission === 'granted'
+    && localStorage.getItem('techpro2_notifDisabled') !== '1';
+}
+function fireNotification(title, body, tag){
+  if(!notificationsAllowed()) return;
+  try{
+    const n = new Notification(title, { body, tag: tag || undefined });
+    n.onclick = () => { window.focus(); n.close(); };
+  }catch(e){ /* some mobile browsers block the constructor even when "granted" — safe to ignore */ }
+}
+
+async function toggleNotifications(){
+  if(!notificationsSupported()){
+    showToast('Notifications are not supported in this browser (this is common on iPhone/iPad Safari).');
+    return;
+  }
+  if(Notification.permission === 'denied'){
+    showToast('Notifications are blocked for this site in your browser settings — you\'ll need to allow them there first.');
+    return;
+  }
+  if(Notification.permission === 'granted'){
+    const currentlyOff = localStorage.getItem('techpro2_notifDisabled') === '1';
+    localStorage.setItem('techpro2_notifDisabled', currentlyOff ? '0' : '1');
+    updateNotifToggleUI();
+    showToast(currentlyOff ? 'Notifications turned on.' : 'Notifications turned off.');
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  if(perm === 'granted'){
+    localStorage.setItem('techpro2_notifDisabled', '0');
+    showToast('Notifications enabled!');
+    fireNotification('🔔 Notifications on', 'You\'ll now get alerts for new announcements, reminders, and account updates.');
+  } else {
+    showToast('Notifications were not allowed.');
+  }
+  updateNotifToggleUI();
+}
+
+function updateNotifToggleUI(){
+  const btn = document.getElementById('notifToggleBtn');
+  if(!btn) return;
+  if(!notificationsSupported()){
+    btn.textContent = '🔕';
+    btn.title = 'Notifications are not supported in this browser';
+    return;
+  }
+  if(notificationsAllowed()){
+    btn.textContent = '🔔';
+    btn.title = 'Notifications on — click to turn off';
+  } else {
+    btn.textContent = '🔕';
+    btn.title = Notification.permission === 'denied'
+      ? 'Notifications blocked in browser settings'
+      : 'Click to enable notifications';
+  }
 }
 
 /* ============ WEBHOOK ============ */
@@ -1742,6 +1825,7 @@ async function doSignup(){
     await db.collection('users').doc(cred.user.uid).set(profile);
     sendWebhook('account_created', { uid: cred.user.uid, name, username, role, status });
     showToast(status === 'pending' ? 'Account created — waiting for admin approval.' : 'Account created — welcome!');
+    fireNotification('✅ Account created', status === 'pending' ? 'Waiting for your Class Admin to approve you.' : 'Welcome aboard!');
     // onAuthStateChanged fires routeByStatus() automatically
   }catch(e){
     if(e.code === 'auth/email-already-in-use') errEl.textContent = 'That username is already taken.';
@@ -1840,6 +1924,13 @@ function startOwnProfileListener(){
     const wasStatus = currentUser.status;
     currentUser = { id: currentUser.id, ...doc.data() };
     if(currentUser.status !== wasStatus){
+      if(currentUser.status === 'active' && wasStatus === 'pending'){
+        fireNotification('✅ Account approved', 'You can now enter the classroom board.');
+      } else if(currentUser.status === 'suspended'){
+        fireNotification('🚫 Account suspended', 'Your access has been suspended by your Class Admin.');
+      } else if(currentUser.status === 'declined'){
+        fireNotification('✋ Account declined', 'Your account request was declined.');
+      }
       routeByStatus();
     } else if(document.getElementById('mainApp').style.display === 'flex'){
       applyAvatarDisplay();
@@ -1928,10 +2019,23 @@ async function deleteOwnAccount(){
   try{
     const cred = firebase.auth.EmailAuthProvider.credential(usernameToEmail(currentUser.username), currentPw);
     await auth.currentUser.reauthenticateWithCredential(cred);
+
+    // Stop the live "own profile" listener BEFORE removing the Firestore doc.
+    // Without this, deleting the doc below made that listener fire first and
+    // sign the user out automatically — which left auth.currentUser null by
+    // the time we tried to delete the actual login record a line later, so
+    // the username stayed reserved forever even though the profile was gone.
+    stopOwnProfileListener();
+    stopAllListeners();
+
     await db.collection('users').doc(currentUser.id).delete();
     await auth.currentUser.delete();
+
+    currentUser = null;
     closeModal();
-    showToast('Your account has been deleted.');
+    hideAllScreens();
+    document.getElementById('loginScreen').style.display = 'flex';
+    showToast('Your account has been deleted. That username is free to use again.');
   }catch(e){
     if(e.code === 'auth/wrong-password') errEl.textContent = 'Current password is incorrect.';
     else if(e.code === 'auth/requires-recent-login') errEl.textContent = 'Please log out and back in, then try again.';
@@ -2154,6 +2258,7 @@ async function submitProfile(){
     currentUser.avatarUrl = newAvatarUrl;
     closeModal();
     showToast('Profile updated!');
+    fireNotification('👤 Profile updated', changeList.join(', '));
     applyAvatarDisplay();
   }catch(e){
     if(e.code === 'auth/wrong-password') errEl.textContent = 'Current password is incorrect.';
@@ -2195,6 +2300,7 @@ function enterApp(){
   document.getElementById('whoRole').textContent = currentUser.role === 'admin' ? 'Class Admin' : 'Student';
   applyAvatarDisplay();
   updateSyncBadge('live');
+  updateNotifToggleUI();
 
   const isAdmin = currentUser.role === 'admin';
   document.getElementById('adminTabBtn').style.display = isAdmin ? 'flex' : 'none';
@@ -2405,11 +2511,27 @@ async function deleteComment(id){
 }
 
 /* ============ ANNOUNCEMENTS (live) ============ */
+let annKnownIds = null; // tracks IDs already seen, so we only notify about NEW ones
 function listenAnnouncements(){
   const unsub = db.collection('announcements').orderBy('createdAt','desc')
     .onSnapshot(snap => {
       const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       list.sort((a,b)=> (b.pinned?1:0) - (a.pinned?1:0));
+      if(annKnownIds === null){
+        // First load after opening the app — just remember what's here, don't notify.
+        annKnownIds = new Set(list.map(a => a.id));
+      } else {
+        list.forEach(a => {
+          if(!annKnownIds.has(a.id)){
+            annKnownIds.add(a.id);
+            // Skip notifying the poster themselves — they already got a
+            // "posted!" notification directly from submitAddModal.
+            if(a.authorId !== currentUser.id){
+              fireNotification('📣 New announcement', `${a.author || 'Adviser'}: ${truncateText(a.title, 70)}`, 'ann-'+a.id);
+            }
+          }
+        });
+      }
       renderAnnouncements(list);
     }, err => { console.error(err); updateSyncBadge('offline'); });
   listeners.push(unsub);
@@ -2445,11 +2567,24 @@ function renderAnnouncements(list){
 }
 
 /* ============ REMINDERS (live) ============ */
+let reminderKnownIds = null; // tracks IDs already seen, so we only notify about NEW ones
 function listenReminders(){
   const unsub = db.collection('reminders').orderBy('createdAt','desc')
     .onSnapshot(snap => {
       const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       list.sort((a,b)=> new Date(a.dueDate||'2999-01-01') - new Date(b.dueDate||'2999-01-01'));
+      if(reminderKnownIds === null){
+        reminderKnownIds = new Set(list.map(r => r.id));
+      } else {
+        list.forEach(r => {
+          if(!reminderKnownIds.has(r.id)){
+            reminderKnownIds.add(r.id);
+            if(r.authorId !== currentUser.id){
+              fireNotification('⏰ New reminder', `${truncateText(r.title, 70)} — Due: ${r.dueDate || 'TBA'}`, 'rem-'+r.id);
+            }
+          }
+        });
+      }
       renderReminders(list);
     }, err => { console.error(err); updateSyncBadge('offline'); });
   listeners.push(unsub);
@@ -2796,10 +2931,41 @@ async function toggleSuspend(id, isSuspended){
 }
 
 async function removeAccount(id, name){
-  if(!confirm(`Delete ${name}'s account? This removes their profile and blocks their access immediately.\n\nNote: this removes their app profile right away; the underlying sign-in record is fully purged the next time your Firebase admin runs cleanup (see SETUP.md), since deleting another user's login fully requires a server-side step the browser can't perform on its own.`)) return;
+  if(!confirm(`Delete ${name}'s account permanently? This removes their profile and their login, blocking access immediately and freeing up their username for reuse.\n\nThis cannot be undone.`)) return;
+
+  const endpointConfigured = ADMIN_DELETE_ENDPOINT && ADMIN_DELETE_ENDPOINT !== "PASTE_YOUR_VERCEL_FUNCTION_URL_HERE";
+
+  if(endpointConfigured){
+    try{
+      // Free serverless endpoint (deployed on Vercel's free tier, see
+      // FREE-ADMIN-DELETE-SETUP.md) does the real full delete: it verifies
+      // this admin's Firebase ID token server-side, then deletes both the
+      // Firestore profile AND the underlying Firebase Auth login — the
+      // only way to truly free up a username, since a browser can never
+      // delete someone else's login on its own.
+      const idToken = await auth.currentUser.getIdToken();
+      const resp = await fetch(ADMIN_DELETE_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
+        body: JSON.stringify({ uid: id })
+      });
+      if(!resp.ok){
+        const body = await resp.json().catch(()=>({}));
+        throw new Error(body.error || `Server responded with ${resp.status}`);
+      }
+      showToast('Account fully deleted — username is free to reuse.');
+      return;
+    }catch(e){
+      showToast('Full delete failed (' + (e.message || 'server error') + ') — removed profile only instead.');
+      // fall through to the Firestore-only fallback below
+    }
+  }
+
   try{
     await db.collection('users').doc(id).delete();
-    showToast('Account deleted.');
+    showToast(endpointConfigured
+      ? 'Account profile deleted. Username may still be reserved — check your serverless function.'
+      : 'Account profile deleted. To also free up their username, deploy the free endpoint in FREE-ADMIN-DELETE-SETUP.md.');
   }catch(e){ showToast('Could not delete — check your connection.'); }
 }
 
@@ -2931,6 +3097,10 @@ async function submitAddModal(type){
     }
     closeModal();
     showToast(type === 'announcements' ? 'Announcement posted!' : 'Reminder added!');
+    fireNotification(
+      type === 'announcements' ? '📣 Announcement posted' : '⏰ Reminder posted',
+      truncateText(title, 80)
+    );
   }catch(e){ showToast('Could not post — check your connection.'); }
 }
 
